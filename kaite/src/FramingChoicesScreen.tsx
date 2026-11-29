@@ -42,9 +42,11 @@ export function FramingScreen({ onStart, busy = false, onBack, active }: Framing
       <p className="eyebrow">Before we talk</p>
       <h1>How should this conversation go?</h1>
       <p className="standfirst">
-        Set the stance you want WeFlect to take. There are no right answers — these choices shape the tone, depth, and
+        Set the stance you want KAIte to take. There are no right answers — these choices shape the tone, depth, and
         scope of the reflection, and the agent will follow them.
       </p>
+
+      <CustomNote value={custom} onChange={setCustom} />
 
       <div className="framing-rows">
         {FRAMING_DIMENSIONS.map((dim) => (
@@ -57,7 +59,6 @@ export function FramingScreen({ onStart, busy = false, onBack, active }: Framing
         ))}
       </div>
 
-      <CustomNote value={custom} onChange={setCustom} />
 
       <div className="actions">
         <button className="btn ghost" onClick={onBack}>
