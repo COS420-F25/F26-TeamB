@@ -19,6 +19,16 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
         setGoals([...goals,value]);
     }
   }
+
+  function MaxGoalsReached(){
+    if (goals.length === 3){
+        return "Max goals reached"
+    }
+  }
+
+  function DeleteGoal(item: string){
+    setGoals(goals.filter((goal) => goal !== item));
+  }
   
   return (
     <section className="panel soft framing-custom">
@@ -28,7 +38,10 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
       {/* The server trims to the same limit (normalizeFraming). */}
       <div>
       {goals.map((item) => (
-        <p key={item}>{item}</p>
+        <div key={item} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <p key={item}>{item}</p>
+            <button onClick={ () => DeleteGoal(item)}>x</button>
+        </div>
       ))}
       </div>
       <textarea
@@ -40,6 +53,9 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
         onChange={(e) => onChange(e.currentTarget.value)}
       />
       <button onClick={ () => AddGoal()}>Add</button>
+      <div>
+        {MaxGoalsReached()}
+      </div>
     </section>
   );
 }
