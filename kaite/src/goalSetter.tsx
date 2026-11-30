@@ -38,6 +38,7 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
       {/* The server trims to the same limit (normalizeFraming). */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {goals.map((item) => (
+        //Set goals display and delete goal button
         <div key={item} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <div className="btn ghost" key={item}>{item}</div>
             <button className="btn ghost" onClick={ () => DeleteGoal(item)}>x</button>
