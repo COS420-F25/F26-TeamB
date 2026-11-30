@@ -1,16 +1,16 @@
-// KAIte/react/components/framing/CustomNote.tsx
+// kaite/src/goalSetter.tsx
 //
 // Optional free-text note about how the conversation should go.
 
 import { useId,useState } from "react";
 import { CUSTOM_MAX_CHARS } from "./Logic/framingIndex";
 
-export interface CustomNoteProps {
+export interface GoalSetterProps {
   value: string;
   onChange: (value: string) => void;
 }
 
-export function CustomNote({ value, onChange }: CustomNoteProps) {
+export function GoalSetter({ value, onChange }: GoalSetterProps) {
   const id = useId();
   const [goals, setGoals] = useState<string[]>([]);
   

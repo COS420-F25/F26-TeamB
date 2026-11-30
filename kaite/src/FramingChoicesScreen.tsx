@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { FRAMING_DIMENSIONS, FramingDimensionId, FramingPreferences } from "./Logic/framingIndex";
-import { CustomNote } from "./goalSetter";
+import { GoalSetter } from "./goalSetter";
 import { LikertRow } from "./framingChoices";
 import { Screen } from "./framingChoicesScreenWrapper";
 import { TimerSetter } from "./timerSetter";
@@ -47,7 +47,7 @@ export function FramingScreen({ onStart, busy = false, onBack, active }: Framing
         scope of the reflection, and the agent will follow them.
       </p>
 
-      <CustomNote value={custom} onChange={setCustom} />
+      <GoalSetter value={custom} onChange={setCustom} />
       
       <TimerSetter/>
 
