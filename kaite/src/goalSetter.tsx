@@ -36,11 +36,11 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
         <strong>What do you want to walk away with? KAIte will keep these in mind during the reflection and check in on them before wrapping up. Add up to 3.</strong> (optional)
       </label>
       {/* The server trims to the same limit (normalizeFraming). */}
-      <div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {goals.map((item) => (
         <div key={item} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <p key={item}>{item}</p>
-            <button onClick={ () => DeleteGoal(item)}>x</button>
+            <div className="btn ghost" key={item}>{item}</div>
+            <button className="btn ghost" onClick={ () => DeleteGoal(item)}>x</button>
         </div>
       ))}
       </div>
@@ -52,7 +52,7 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
         value={value}
         onChange={(e) => onChange(e.currentTarget.value)}
       />
-      <button onClick={ () => AddGoal()}>Add</button>
+      <button className="btn ghost" onClick={ () => AddGoal()}>Add</button>
       <div>
         {MaxGoalsReached()}
       </div>
