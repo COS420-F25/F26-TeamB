@@ -2,7 +2,7 @@
 //
 // Optional free-text note about how the conversation should go.
 
-import { useId } from "react";
+import { useId,useState } from "react";
 import { CUSTOM_MAX_CHARS } from "./Logic/framingIndex";
 
 export interface CustomNoteProps {
@@ -12,12 +12,25 @@ export interface CustomNoteProps {
 
 export function CustomNote({ value, onChange }: CustomNoteProps) {
   const id = useId();
+  const [goals, setGoals] = useState<string[]>([]);
+  
+  function AddGoal() {
+    if (goals.length < 3){
+        setGoals([...goals,value]);
+    }
+  }
+  
   return (
     <section className="panel soft framing-custom">
       <label htmlFor={id}>
         <strong>What do you want to walk away with? KAIte will keep these in mind during the reflection and check in on them before wrapping up. Add up to 3.</strong> (optional)
       </label>
       {/* The server trims to the same limit (normalizeFraming). */}
+      <div>
+      {goals.map((item) => (
+        <p key={item}>{item}</p>
+      ))}
+      </div>
       <textarea
         id={id}
         rows={2}
@@ -26,6 +39,7 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
         value={value}
         onChange={(e) => onChange(e.currentTarget.value)}
       />
+      <button onClick={ () => AddGoal()}>Add</button>
     </section>
   );
 }
