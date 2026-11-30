@@ -8,6 +8,7 @@ import { FRAMING_DIMENSIONS, FramingDimensionId, FramingPreferences } from "./Lo
 import { CustomNote } from "./goalSetter";
 import { LikertRow } from "./framingChoices";
 import { Screen } from "./framingChoicesScreenWrapper";
+import { TimerSetter } from "./timerSetter";
 
 export interface FramingScreenProps {
   /** Called with the chosen preferences when the student begins the reflection. */
@@ -47,6 +48,8 @@ export function FramingScreen({ onStart, busy = false, onBack, active }: Framing
       </p>
 
       <CustomNote value={custom} onChange={setCustom} />
+      
+      <TimerSetter/>
 
       <div className="framing-rows">
         {FRAMING_DIMENSIONS.map((dim) => (

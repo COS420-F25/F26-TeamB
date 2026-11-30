@@ -37,6 +37,7 @@ export function LikertRow({ dimension, value, onChange }: LikertRowProps) {
           </label>
         ))}
       </div>
+
     </fieldset>
   );
 }

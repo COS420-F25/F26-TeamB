@@ -778,9 +778,10 @@
 }
 
 .kaite .framing-rows {
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   max-width: 640px;
 }
 
@@ -1080,6 +1081,17 @@
 .kaite .typing {
   font-style: italic;
   color: var(--margin-ink);
+}
+
+.kaite .goal{
+  background: var(--you-fill);
+  border-color: var(--you-soft);
+  color: var(--you);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 16px;
+  border-radius: 10px;
 }
 
 @media (max-width: 880px) {

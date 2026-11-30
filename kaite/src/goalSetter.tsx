@@ -31,7 +31,7 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
   }
   
   return (
-    <section className="panel soft framing-custom">
+    <section className="panel framing-custom">
       <label htmlFor={id}>
         <strong>What do you want to walk away with? KAIte will keep these in mind during the reflection and check in on them before wrapping up. Add up to 3.</strong> (optional)
       </label>
@@ -40,8 +40,8 @@ export function CustomNote({ value, onChange }: CustomNoteProps) {
       {goals.map((item) => (
         //Set goals display and delete goal button
         <div key={item} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <div className="btn ghost" key={item}>{item}</div>
-            <button className="btn ghost" onClick={ () => DeleteGoal(item)}>x</button>
+            <div className="goal" key={item}>{item}</div>
+            <button className="btn ghost" onClick={ () => DeleteGoal(item)}>Remove</button>
         </div>
       ))}
       </div>
