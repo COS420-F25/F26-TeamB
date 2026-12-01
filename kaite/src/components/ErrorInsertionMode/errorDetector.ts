@@ -30,7 +30,29 @@ function tokenize(text: string): string[] {
   return tokens.filter((t) => !STOPWORDS.has(t));
 }
 
+/** Multiset difference: tokens in `a` that do not appear (as often) in `b`. */
+function tokenDiff(a: string[], b: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const t of b) counts.set(t, (counts.get(t) ?? 0) + 1);
 
+  const result: string[] = [];
+  for (const t of a) {
+    const remaining = counts.get(t) ?? 0;
+    if (remaining > 0) counts.set(t, remaining - 1);
+    else result.push(t);
+  }
+  return result;
+}
+
+/** Fraction of `needles` that appear in `haystack` (0 if there are no needles). */
+function coverage(needles: string[], haystack: Set<string>): number {
+  if (needles.length === 0) return 0;
+  const unique = Array.from(new Set(needles));
+  return unique.filter((n) => haystack.has(n)).length / unique.length;
+}
+
+const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
+const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 
 //Creating the evaluate function
