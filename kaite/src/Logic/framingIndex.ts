@@ -31,6 +31,8 @@ export interface FramingDimension {
   anchors: { low: string; mid: string; high: string };
   /** Agent-facing instruction per band: 1–2 -> low, 3 -> mid, 4–5 -> high. */
   guidance: { low: string; mid: string; high: string };
+  /** Student-facing examples of how the choices frames conversation*/
+  example: { low: string; mid: string; high: string };
 }
 
 /** The student's answers: one 1–5 level per dimension plus optional free text. */
@@ -69,6 +71,11 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
       mid: "Be honest but tactful: name patterns clearly while keeping a warm, considerate tone.",
       high: "State observations plainly, including uncomfortable ones. The student has asked you not to soften what the logs suggest.",
     },
+    example: {
+      low: "You put real work into your writing this week. One thing I noticed: AI helped draft 5 of your 6 essay outlines. Want to look at that together?",
+      mid: "AI drafted 5 of your 6 essay outlines this week. That saved time, but it may also mean less practice shaping your own arguments.",
+      high: "You had AI draft 5 of your 6 essay outlines this week. That means you are skipping the part of writing where you figure out what you actually think.",
+    },
   },
   {
     id: "questionStyle",
@@ -83,6 +90,11 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
       low: "Work Socratically: mostly ask questions and let the student reach their own conclusions; hold back your analysis unless they ask for it.",
       mid: "Blend questions and observations roughly evenly — offer a thought, then invite theirs.",
       high: "Lead with your analysis of the logs and invite the student to react to it; fewer questions, more synthesis.",
+    },
+    example: {
+      low: "What made you turn to AI for 5 of your 6 essay outlines this week? What do you think would have been different if you had outlined them yourself?",
+      mid: "AI drafted 5 of your 6 essay outlines this week, mostly right before deadlines. Does that match how the week felt to you?",
+      high: "AI drafted 5 of your 6 essay outlines this week. My read: outlining is the step you hand off most, likely because it lands closest to the deadline.",
     },
   },
   {
@@ -99,6 +111,11 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
       mid: "Probe gently when something the student says seems inconsistent with the logs or with what they said earlier.",
       high: "Act as a devil's advocate: actively challenge the student's interpretations and self-assessments. They explicitly invited disagreement — respectful pushback honors that request.",
     },
+    example: {
+      low: "You said using AI for 5 of your 6 essay outlines saved you time this week. That makes sense - what did you do with the extra time?",
+      mid: "You called the AI outlines a time-saver. I noticed you rewrote a few of them afterward - how did that part go?",
+      high: "You called using AI for 5 of your 6 essay outlines this week a time-saver, but you rewrote most of them afterward. Did it actually save you time?",
+    },
   },
   {
     id: "scope",
@@ -113,6 +130,11 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
       low: "Keep the conversation strictly on the student's AI usage as shown in the profile; steer back if it drifts elsewhere.",
       mid: "Cover AI usage plus closely related work and study habits, but no further.",
       high: "Follow the conversation wherever the student takes it, treating their AI usage as a starting point rather than a boundary.",
+    },
+    example: {
+      low: "Let's look at your AI use this week. AI drafted 5 of your 6 essay outlines - which of those felt most useful to you?",
+      mid: "AI drafted 5 of your 6 essay outlines this week, mostly late at night. How has your study schedule been working for you lately?",
+      high: "AI drafted 5 of your 6 essay outlines this week. We can start there, or is there something else about your week you would rather talk through?",
     },
   },
   {
@@ -129,6 +151,11 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
       mid: "Moderate depth: follow the most promising one or two threads, then consolidate.",
       high: "Go deep: follow threads across multiple turns and let the student sit with a topic before moving on.",
     },
+    example: {
+      low: "Quick takeaway: AI drafted 5 of your 6 essay outlines this week, so outlining is where you lean on it most. Let's move on to the next pattern.",
+      mid: "AI drafted 5 of your 6 essay outlines this week. Let's stay on that for a few minutes - what made outlining the step you handed off?",
+      high: "Let's dig into outlining. Walk me through the last one AI drafted for you: when did you decide to use it, and what were you hoping it would solve?",
+    },
   },
   {
     id: "feedbackOrientation",
@@ -143,6 +170,11 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
       low: "Stay descriptive: report what the data shows without interpretation or advice.",
       mid: "Optimize for understanding: help the student see and make sense of their own patterns.",
       high: "Optimize for improvement: help the student identify concrete changes to experiment with (still framed as optional invitations, never prescriptions).",
+    },
+    example: {
+      low: "This week, AI drafted 5 of your 6 essay outlines, across 3 courses, all within 24 hours of the due date.",
+      mid: "AI drafted 5 of your 6 essay outlines this week, almost always the night before. It looks like you reach for it most when time is short.",
+      high: "AI drafted 5 of your 6 essay outlines this week. Next week, try sketching your own outline first and using AI only to check it.",
     },
   },
 ];

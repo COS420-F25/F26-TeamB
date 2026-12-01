@@ -92,6 +92,8 @@ test('Screen displays framing choices example', async () => {
     for(const item of exampleTexts) {
         expect(screen.getByText(item)).toBeInTheDocument();
     }
-})
+    })
+
+//Test for 
 
 
