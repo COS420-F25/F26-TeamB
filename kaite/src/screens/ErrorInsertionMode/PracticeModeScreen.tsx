@@ -3,6 +3,10 @@ import { WeflectFlow } from '../../WeFlectComponents/react/WeflectFlow';
 import { createWeflectServer } from '../../WeFlectComponents/server/weflectServer';
 import { injectError, InjectedResponse } from '../../components/ErrorInsertionMode/errorInjector';
 import { evaluate, DetectionResult } from '../../components/ErrorInsertionMode/errorDetector';
+import ErrorSettingsCard, {
+  ErrorSettings,
+  defaultErrorSettings,
+} from '../../components/ErrorInsertionMode/ErrorSettingsCard';
 
 // Allows the user to return to the main dashboard.
 interface PracticeModeScreenProps {
@@ -30,15 +34,21 @@ function PracticeModeScreen({
   const [userGuess, setUserGuess] = React.useState('');
   const [detection, setDetection] = React.useState<DetectionResult | null>(null);
 
+  // User-adjustable error settings and whether the settings card is open.
+  const [errorSettings, setErrorSettings] =
+    React.useState<ErrorSettings>(defaultErrorSettings);
+  const [showSettings, setShowSettings] = React.useState(false);
+
   // Pick a random response and insert a factual error.
   const startPractice = (): void => {
     const originalText =
       practiceResponses[Math.floor(Math.random() * practiceResponses.length)];
 
+    // Map the user's error settings onto the injector's Settings shape.
     const result = injectError(originalText, {
-      enabled: true,
-      frequency: 1,
-      allowedTypes: ['factual'],
+      enabled: errorSettings.errorEnabled,
+      frequency: errorSettings.errorFrequency,
+      allowedTypes: errorSettings.errorTypes,
     });
 
     setResponse(result);
@@ -53,6 +63,12 @@ function PracticeModeScreen({
       return;
     }
     setDetection(evaluate(input, response.error));
+  };
+
+  // Store new settings and close the card.
+  const handleSaveSettings = (settings: ErrorSettings): void => {
+    setErrorSettings(settings);
+    setShowSettings(false);
   };
 
   return (
@@ -96,27 +112,33 @@ function PracticeModeScreen({
             <p>{response.text}</p>
 
             {/* Let the user describe the mistake they found. */}
-            <div className="mb-3">
-              <label htmlFor="user-guess" className="form-label">
-                What&apos;s wrong with this response?
-              </label>
-              <textarea
-                id="user-guess"
-                className="form-control"
-                rows={2}
-                value={userGuess}
-                onChange={(e) => setUserGuess(e.target.value)}
-                placeholder="Describe the error and, if you can, the correct answer."
-              />
-              <button
-                type="button"
-                className="btn btn-primary mt-2"
-                disabled={!userGuess.trim()}
-                onClick={() => handleUserInput(userGuess)}
-              >
-                Submit Guess
-              </button>
-            </div>
+            {response.error ? (
+              <div className="mb-3">
+                <label htmlFor="user-guess" className="form-label">
+                  What&apos;s wrong with this response?
+                </label>
+                <textarea
+                  id="user-guess"
+                  className="form-control"
+                  rows={2}
+                  value={userGuess}
+                  onChange={(e) => setUserGuess(e.target.value)}
+                  placeholder="Describe the error and, if you can, the correct answer."
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary mt-2"
+                  disabled={!userGuess.trim()}
+                  onClick={() => handleUserInput(userGuess)}
+                >
+                  Submit Guess
+                </button>
+              </div>
+            ) : (
+              <p className="text-muted">
+                No error was inserted into this response.
+              </p>
+            )}
 
             {/* Show whether the user caught the error. */}
             {detection && (
@@ -161,11 +183,30 @@ function PracticeModeScreen({
                 ) : (
                   <p>No error was inserted.</p>
                 )}
+
+                {/* After the reveal, let the user tune the next round. */}
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => setShowSettings(true)}
+                >
+                  Change Error Settings
+                </button>
               </div>
             )}
           </div>
         </div>
       )}
+
+      {/* Settings card pops up over the screen. */}
+      {showSettings && (
+        <ErrorSettingsCard
+          settings={errorSettings}
+          onSave={handleSaveSettings}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
+
       {showAIConversation && (
         <WeflectFlow server={practiceServer} practiceMode={true} />
       )}
