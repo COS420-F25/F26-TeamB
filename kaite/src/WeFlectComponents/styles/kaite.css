@@ -821,6 +821,18 @@
   cursor: pointer;
 }
 
+.kaite .likert-example {
+  flex: 1;
+  position: relative;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  color: var(--margin-ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
 .kaite .likert-opt input {
   position: absolute;
   inset: 0;
