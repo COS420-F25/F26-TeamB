@@ -1,4 +1,4 @@
-import type { ConversationLog, ReflectionSummary } from "./WeFlectComponents";
+import type { ConversationLog, ReflectionSummary } from "../../WeFlectComponents";
 import { summarize } from "./Summarize";
 
 export class ReflectionController {
