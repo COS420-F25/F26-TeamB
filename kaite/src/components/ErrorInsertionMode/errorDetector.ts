@@ -31,6 +31,8 @@ function tokenize(text: string): string[] {
 }
 
 
+
+
 //Creating the evaluate function
 export function evaluate(userInput: string, error: InjectedError): DetectionResult{
     //NULL CASE
@@ -47,3 +49,24 @@ export function evaluate(userInput: string, error: InjectedError): DetectionResu
     return {caught, confidence, feedback};
 }
 
+//buildFeedback() to give back to user
+function buildFeedback(caught: boolean, correction: number, mention: number, flagged: boolean, error: InjectedError,): string {
+  const detail = error.explanation ? ` ${error.explanation}` : '';
+
+  if (caught) {
+    if (correction >= CAUGHT_CORRECT_THRESHOLD) {
+      return `Nice catch! You spotted the ${error.type} error and supplied the correct information.${detail}`;
+    }
+    return `Good catch! You flagged the incorrect claim, though you could also state the correct answer.${detail}`;
+  }
+
+  if (flagged && mention === 0 && correction === 0) {
+    return `You sensed something was off, but didn't point to what. The AI changed "${error.originalText}" to "${error.alteredText}".${detail}`;
+  }
+
+  if (mention > 0) {
+    return `You referenced the right part of the response but didn't say it was wrong. The correct version was "${error.originalText}".${detail}`;
+  }
+
+  return `This one slipped through. The AI changed "${error.originalText}" to "${error.alteredText}".${detail}`;
+}
