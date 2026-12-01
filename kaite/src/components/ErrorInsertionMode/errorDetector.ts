@@ -23,3 +23,19 @@ const FLAG_PATTERN =
 const CAUGHT_CORRECT_THRESHOLD = 0.5; //amt of correct terms supplied in flagging
 const CAUGHT_FALSE_THRESHOLD = 0.5; //amt of incorrect terms supplied in flagging
 
+//Most likely need to make a token function(CAN LOOK THIS UP ONLINE OR GENERATE)
+
+//Creating the evaluate function
+export function evaluate(userInput: string, error: InjectedError): DetectionResult{
+    //NULL CASE
+    if (!userInput || !userInput.trim()){
+        return{
+            caught: false,
+            confidence: 0,
+            feedback: "No response yet. Read the answer and describe anything that looks off."
+        }
+    }
+
+    return {caught, confidence, feedback};
+}
+
