@@ -70,21 +70,31 @@ lines.push("### Domains");
   lines.push(`- ${p.ownership.label} (not a grade)`);
   lines.push("");
 
-// Reliance — explicitly hypotheses. The caveat string from the summarizer is
-  // printed first so the flags can never be read without it.
-  lines.push("### Reliance hypotheses");
-  lines.push(`- ${s.reliance.caveat}`);
-  const flags: string[] = [];
-  if (s.reliance.lowVisibleVerification) flags.push("low visible verification");
-  if (s.reliance.highRepeatedReliance) flags.push("high repeated reliance");
-  if (s.reliance.limitedExplanationSeeking) flags.push("limited explanation-seeking");
-  if (s.reliance.limitedRevisionOrChallenge) flags.push("limited revision/challenge");
-  if (flags.length) {
-    lines.push(`- Possible patterns to gently explore: ${flags.join(", ")}.`);
-  } else {
-    lines.push("- No strong reliance patterns stood out in the visible logs.");
-  }
+// Prompting behavior
+  lines.push("### Prompting");
+  lines.push(`- Average prompt length: ${Math.round(s.prompting.avgUserPromptLength)}`);
+  lines.push(`- Specific prompts: ${pct(s.prompting.specificityRatio)}`);
   lines.push("");
 
+// Interaction behavior
+  lines.push("### Interaction behavior");
+  lines.push(`- Follow-up rate: ${pct(s.interaction.followUpRate)}`);
+  lines.push(`- Revision rate: ${pct(s.interaction.revisionRate)}`);
+  lines.push(`- Seeking explanation rate: ${pct(s.interaction.explanationSeekingRate)}`);
+  lines.push(`- Single-prompt conversation rate: ${pct(s.interaction.oneShotAcceptanceRate)}`);
+  lines.push("");
+
+// Reliance
+  lines.push("### Reliance hypotheses");
+  lines.push(`- ${s.reliance.caveat}`);
+  if (s.reliance.lowVisibleVerification) 
+    lines.push("- Low visible verification");
+  if (s.reliance.highRepeatedReliance) 
+    lines.push("- High repeated reliance");
+  if (s.reliance.limitedExplanationSeeking) 
+    lines.push("- Limited explanation-seeking");
+  if (s.reliance.limitedRevisionOrChallenge) 
+    lines.push("- Limited revision or challenge");
+  lines.push("");
   return lines.join("\n");
 }
