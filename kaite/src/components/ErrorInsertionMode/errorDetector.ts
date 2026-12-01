@@ -8,3 +8,18 @@ export interface DetectionResult {
     feedback: string; //String message to show in the reveal panel
 }
 
+//Creating filler words that carry no signal, generated using agent
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'of', 'to', 'in',
+  'on', 'at', 'for', 'from', 'by', 'with', 'and', 'or', 'it', 'its', 'this',
+  'that', 'these', 'those', 'as', 'than', 'then', 'so', 'i', 'you', 'we',
+]);
+
+//And user typing flags, that also indicate a problem or correct, also generated with an agent
+const FLAG_PATTERN =
+  /\b(wrong|incorrect|error|mistake|mistaken|false|untrue|inaccurate|not (true|right|correct|accurate)|isn't|aren't|doesn't|didn't|wasn't|actually|should (be|say|read)|supposed to|typo|made up|fabricated|hallucinat\w*|doesn't (seem|look) right)\b/;
+
+//Going to need to make thresholds of terms that users must supply to hit to discover the error
+const CAUGHT_CORRECT_THRESHOLD = 0.5; //amt of correct terms supplied in flagging
+const CAUGHT_FALSE_THRESHOLD = 0.5; //amt of incorrect terms supplied in flagging
+
