@@ -42,7 +42,7 @@ export function renderSummary(s: ReflectionSummary): string {
   lines.push(`- Conversations: ${i.conversationCount}`);
   lines.push(`- Total prompts: ${i.userPromptCount}`);
   lines.push(`- Average promptsn: ${round(i.avgPromptsPerConversation)}`);
-  lines.push(`- Single-prompt: ${pct(i.singleTurnRatio)};
+  lines.push(`- Single-prompt: ${pct(i.singleTurnRatio)}`);
   lines.push(`- Multi-turn: ${pct(i.multiTurnRatio)}`);
   
   if (i.firstDate && i.lastDate) {
