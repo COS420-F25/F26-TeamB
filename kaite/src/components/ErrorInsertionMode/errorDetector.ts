@@ -65,10 +65,36 @@ export function evaluate(userInput: string, error: InjectedError): DetectionResu
             feedback: "No response yet. Read the answer and describe anything that looks off."
         }
     }
+    const inputTokens = new Set(tokenize(userInput));
+    const originalTokens = tokenize(error.originalText);
+    const alteredTokens = tokenize(error.alteredText);
+
+    const correctTerms = tokenDiff(originalTokens, alteredTokens); // what it should have said
+    const wrongTerms = tokenDiff(alteredTokens, originalTokens); // what the injector changed it to
+
+    const correction = coverage(correctTerms, inputTokens);
+
+    // If the diff is empty (e.g. a reordering), fall back to overlap with the whole altered sentence.
+    const mention =
+        wrongTerms.length > 0
+        ? coverage(wrongTerms, inputTokens)
+        : coverage(alteredTokens, inputTokens) >= 0.6
+            ? 1
+            : 0;
+
+    const flagged = FLAG_PATTERN.test(userInput.toLowerCase().replace(/[\u2018\u2019]/g, "'"));
+
+    const score = clamp01(0.6 * correction + 0.25 * mention + 0.15 * (flagged ? 1 : 0));
+
+    const caught =
+        correction >= CAUGHT_CORRECT_THRESHOLD ||
+        (mention >= CAUGHT_FALSE_THRESHOLD && flagged);
+
+    const confidence = round2(caught ? Math.max(0.6, score) : Math.min(0.49, score));
 
 
 
-    return {caught, confidence, feedback};
+    return {caught, confidence, feedback: buildFeedback(caught, correction, mention, flagged, error)};
 }
 
 //buildFeedback() to give back to user
