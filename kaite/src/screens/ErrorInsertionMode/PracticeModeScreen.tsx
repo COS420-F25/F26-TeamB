@@ -2,6 +2,7 @@ import React from 'react';
 import { WeflectFlow } from '../../WeFlectComponents/react/WeflectFlow';
 import { createWeflectServer } from '../../WeFlectComponents/server/weflectServer';
 import { injectError, InjectedResponse } from '../../components/ErrorInsertionMode/errorInjector';
+import { evaluate, DetectionResult } from '../../components/ErrorInsertionMode/errorDetector';
 
 // Allows the user to return to the main dashboard.
 interface PracticeModeScreenProps {
@@ -23,7 +24,11 @@ function PracticeModeScreen({
   // Store the practice response and whether the answer is visible.
   const [response, setResponse] = React.useState<InjectedResponse | null>(null);
   const [showAnswer, setShowAnswer] = React.useState(false);
-  const [showAIConversation, setShowAIConversation] = React.useState(false); 
+  const [showAIConversation, setShowAIConversation] = React.useState(false);
+
+  // The user's guess and the detector's verdict on it.
+  const [userGuess, setUserGuess] = React.useState('');
+  const [detection, setDetection] = React.useState<DetectionResult | null>(null);
 
   // Pick a random response and insert a factual error.
   const startPractice = (): void => {
@@ -38,6 +43,16 @@ function PracticeModeScreen({
 
     setResponse(result);
     setShowAnswer(false);
+    setUserGuess('');
+    setDetection(null);
+  };
+
+  // Check the user's guess against the inserted error.
+  const handleUserInput = (input: string): void => {
+    if (!response?.error) {
+      return;
+    }
+    setDetection(evaluate(input, response.error));
   };
 
   return (
@@ -61,9 +76,9 @@ function PracticeModeScreen({
         type="button"
         className="btn btn-success me-2"
         onClick={() => setShowAIConversation(true)}
-        >
+      >
         Start AI Practice Conversation
-       </button>
+      </button>
       {/* Return to the main dashboard. */}
       <button
         type="button"
@@ -79,6 +94,45 @@ function PracticeModeScreen({
           <div className="card-body">
             <h5>AI Response</h5>
             <p>{response.text}</p>
+
+            {/* Let the user describe the mistake they found. */}
+            <div className="mb-3">
+              <label htmlFor="user-guess" className="form-label">
+                What&apos;s wrong with this response?
+              </label>
+              <textarea
+                id="user-guess"
+                className="form-control"
+                rows={2}
+                value={userGuess}
+                onChange={(e) => setUserGuess(e.target.value)}
+                placeholder="Describe the error and, if you can, the correct answer."
+              />
+              <button
+                type="button"
+                className="btn btn-primary mt-2"
+                disabled={!userGuess.trim()}
+                onClick={() => handleUserInput(userGuess)}
+              >
+                Submit Guess
+              </button>
+            </div>
+
+            {/* Show whether the user caught the error. */}
+            {detection && (
+              <div
+                className={`alert ${
+                  detection.caught ? 'alert-success' : 'alert-warning'
+                }`}
+                role="status"
+              >
+                <strong>{detection.caught ? 'Caught!' : 'Not yet.'}</strong>{' '}
+                {detection.feedback}{' '}
+                <small className="text-muted">
+                  (confidence: {Math.round(detection.confidence * 100)}%)
+                </small>
+              </div>
+            )}
 
             {/* Let the user check the inserted error. */}
             <button
@@ -114,7 +168,7 @@ function PracticeModeScreen({
       )}
       {showAIConversation && (
         <WeflectFlow server={practiceServer} practiceMode={true} />
-    )}
+      )}
     </div>
   );
 }
