@@ -1,7 +1,7 @@
 import React from 'react';
-import { WeflectFlow } from './WeFlectComponents/react/WeflectFlow';
-import { createWeflectServer } from './WeFlectComponents/server/weflectServer';
-import { injectError, InjectedResponse } from './errorInjector';
+import { WeflectFlow } from '../../WeFlectComponents/react/WeflectFlow';
+import { createWeflectServer } from '../../WeFlectComponents/server/weflectServer';
+import { injectError, InjectedResponse } from '../../components/ErrorInsertionMode/errorInjector';
 
 // Allows the user to return to the main dashboard.
 interface PracticeModeScreenProps {
