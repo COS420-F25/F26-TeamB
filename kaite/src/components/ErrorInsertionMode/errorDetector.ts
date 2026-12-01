@@ -24,6 +24,12 @@ const CAUGHT_CORRECT_THRESHOLD = 0.5; //amt of correct terms supplied in flaggin
 const CAUGHT_FALSE_THRESHOLD = 0.5; //amt of incorrect terms supplied in flagging
 
 //Most likely need to make a token function(CAN LOOK THIS UP ONLINE OR GENERATE)
+function tokenize(text: string): string[] {
+  const normalized = text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  const tokens = normalized.match(/[a-z0-9]+(?:\.[0-9]+)?/g) ?? [];
+  return tokens.filter((t) => !STOPWORDS.has(t));
+}
+
 
 //Creating the evaluate function
 export function evaluate(userInput: string, error: InjectedError): DetectionResult{
@@ -36,7 +42,7 @@ export function evaluate(userInput: string, error: InjectedError): DetectionResu
         }
     }
 
-    
+
 
     return {caught, confidence, feedback};
 }
