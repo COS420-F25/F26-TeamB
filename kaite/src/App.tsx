@@ -5,7 +5,7 @@ import LoginScreen from './screens/Login/LoginScreen';
 import MainDashboardScreen from './screens/MainDashboard/MainDashboardScreen';
 import UploadAILogScreen from './screens/UploadAILog/UploadAILogScreen';
 import GoalConfigScreen from './screens/GoalConfig/GoalConfigScreen';
-import PracticeModeScreen from './PracticeModeScreen';
+import PracticeModeScreen from './screens/ErrorInsertionMode/PracticeModeScreen';
 
 function App(): React.JSX.Element {
   const [message, setMessage] = React.useState<string>('');
