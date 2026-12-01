@@ -4,7 +4,7 @@
 // block for the agent's system prompt. The agent cites THIS, not raw logs —
 // raw chat text never reaches the server.
 
-import { ReflectionSummary } from "./types";
+import type { ReflectionSummary } from "../../WeFlectComponents/logic/types/index";
 
 // Whole-percent formatting for 0..1 shares: the model should quote "40%",
 // not "0.4".
@@ -32,13 +32,11 @@ export function renderSummary(s: ReflectionSummary): string {
   lines.push("## The student's AI-use profile (derived from their own logs)");
   lines.push("");
   lines.push(
-    "Everything below was computed from the student's submitted AI logs by a " +
-      "" +
-      "."
+    "Everything below was computed from the student's submitted AI logs by a "
   );
 
 // Intensity
-  lines.push("### Use intensity");
+  lines.push("### Usage intensity");
   lines.push(`- Conversations: ${i.conversationCount}`);
   lines.push(`- Total prompts: ${i.userPromptCount}`);
   lines.push(`- Average promptsn: ${round(i.avgPromptsPerConversation)}`);
@@ -56,6 +54,7 @@ lines.push("### Domains");
     for (const d of s.domains) {
       lines.push(`- ${d.label}: ${d.count} (${pct(d.share)})`);
     }
+  }
   lines.push("");
 
  // Purposes
