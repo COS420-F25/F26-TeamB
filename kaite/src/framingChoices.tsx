@@ -18,7 +18,7 @@ const ANCHORS = ["low", "mid", "high"] as const;
 
 export function LikertRow({ dimension, value, onChange }: LikertRowProps) {
   return (
-    <fieldset className="likert">
+    <fieldset className="likert" data-testid="framingChoices">
       <legend>
         <span className="likert-title">{dimension.title}. </span>
         {dimension.question}

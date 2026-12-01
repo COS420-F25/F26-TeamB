@@ -17,6 +17,7 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
   function AddGoal() {
     if (goals.length < 3){
         setGoals([...goals,value]);
+        onChange('In your own words…');
     }
   }
 
@@ -31,7 +32,7 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
   }
   
   return (
-    <section className="panel framing-custom">
+    <section className="panel framing-custom" data-testid="goalSetter">
       <label htmlFor={id}>
         <strong>What do you want to walk away with? KAIte will keep these in mind during the reflection and check in on them before wrapping up. Add up to 3.</strong> (optional)
       </label>

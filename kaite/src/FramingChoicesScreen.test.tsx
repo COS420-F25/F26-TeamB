@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { FramingScreen } from "./FramingChoicesScreen";
-import { FRAMING_DIMENSIONS, FramingPreferences } from "./Logic/framingIndex";
+import userEvent from '@testing-library/user-event';
+import { FramingPreferences } from "./Logic/framingIndex";
+import exp from 'constants';
+
 
 //Test for rendering framing choices component
 test('renders framing choices', () => {
@@ -12,8 +15,7 @@ test('renders framing choices', () => {
     } } />)
 
     //Verify a framing choices component renderd
-    const framingChoices = screen.getByRole('framingChoices',{});
-    expect(framingChoices).toBeInTheDocument();
+    expect(screen.getAllByTestId('framingChoices')).toHaveLength(6);
 })
 //Test for rendering timer component 
 test('renders timerSetter component', () => {
@@ -23,9 +25,8 @@ test('renders timerSetter component', () => {
         throw new Error('Function not implemented.');
     } } />)
 
-    //Verify a timer component renderd
-    const timerSetter = screen.getByRole('timerSetter',{});
-    expect(timerSetter).toBeInTheDocument();
+    //Verify a timerSetter component renderd
+    expect(screen.getByTestId('timerSetter')).toBeInTheDocument();
 })
 //Test for rendering goals components
 test('renders goalSetter components', () => {
@@ -36,6 +37,25 @@ test('renders goalSetter components', () => {
     } } />)
 
     //Verify a goalSetter component renderd
-    const goalSetter = screen.getByRole('goalSetter',{});
-    expect(goalSetter).toBeInTheDocument();
+    expect(screen.getByTestId('goalSetter')).toBeInTheDocument();
+})
+
+//Test for Add button adding goals to array 
+test('Add button adds goal to array', async () => {
+    const user = userEvent.setup();
+    render(<FramingScreen onStart={function (framing: FramingPreferences): void {
+        throw new Error('Function not implemented.');
+    } } onBack={function (): void {
+        throw new Error('Function not implemented.');
+    } } />)
+
+    const input = screen.getByRole('textbox');
+    const addButton = screen.getByRole('button', { name: /ADD/i })
+
+    await user.type(input, 'Break down my AI habits');
+    await user.click(addButton);
+
+    const newItem = screen.getByText('Break down my AI habits');
+    expect(newItem).toBeInTheDocument();
+
 })

@@ -10,7 +10,7 @@ const options = [
 export function TimerSetter() {
     const [time, setTimer] = useState('30 minutes');
     return(
-        <section className="panel framing-custom">
+        <section className="panel framing-custom" data-testid="timerSetter">
 
             <strong>Choose how long you would like to reflect. KAIte will pace the conversation and begin wrapping up near the end.</strong>
             <div>
