@@ -36,6 +36,8 @@ export function evaluate(userInput: string, error: InjectedError): DetectionResu
         }
     }
 
+    
+
     return {caught, confidence, feedback};
 }
 
