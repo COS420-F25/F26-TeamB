@@ -9,8 +9,8 @@ import type { StreamEvent } from "../../logic/types";
 import type { SendMessage } from "../../server/types";
 import { KICKOFF_MESSAGE, SKIP_MESSAGE } from "../lib/messages";
 // Used to insert and record intentional errors during practice mode
-import { injectError } from "../../../errorInjector";
-import type { InjectedError } from "../../../errorInjector";
+import { injectError } from "../../../components/ErrorInsertionMode/errorInjector";
+import type { InjectedError } from "../../../components/ErrorInsertionMode/errorInjector";
 
 export interface YouTurn {
   id: number;
