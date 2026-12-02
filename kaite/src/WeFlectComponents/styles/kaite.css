@@ -132,6 +132,12 @@
   background: transparent;
 }
 
+.kaite .btn.pill {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 10px;
+}
+
 .kaite a.btn {
   display: inline-block;
   text-decoration: none;
@@ -1116,6 +1122,15 @@
   padding: 10px 16px;
   border-radius: 10px;
 }
+
+.kaite .suggested-goal{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+
 
 @media (max-width: 880px) {
   .kaite .grid2 {

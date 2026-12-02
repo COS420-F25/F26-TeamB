@@ -19,8 +19,9 @@ export function TimerSetter() {
     const [time, setTimer] = useState('30 minutes');
     return(
         <section className="panel framing-custom" data-testid="timerSetter">
-
-            <strong>Choose how long you would like to reflect. KAIte will pace the conversation and begin wrapping up near the end.</strong>
+            <label>
+                <strong>Choose how long you would like to reflect. KAIte will pace the conversation and begin wrapping up near the end.</strong>
+            </label>
             <div className="panel timer-custom">
                 <select className="panel soft timer-sub-custom" value={time} onChange={(e) => setTimer(e.target.value)}>
                     {options.map((time) => (
