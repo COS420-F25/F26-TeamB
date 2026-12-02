@@ -4,7 +4,7 @@
 // note that set the agent's stance. Set once, before the chat starts.
 
 import { useState } from "react";
-import { FRAMING_DIMENSIONS, FramingDimensionId, FramingPreferences } from "./Logic/framingIndex";
+import { FRAMING_DIMENSIONS, FramingDimensionId, FramingPreferences, DEFAULT_DURATION } from "./Logic/framingIndex";
 import { GoalSetter } from "./goalSetter";
 import { LikertRow } from "./framingChoices";
 import { Screen } from "./framingChoicesScreenWrapper";
@@ -23,20 +23,20 @@ type Levels = Record<FramingDimensionId, number>;
 
 // Default to the neutral midpoint so a student who skips a question expresses
 // "no preference" rather than an extreme.
-const NEUTRAL = 3;
+const NEUTRAL = 2;
 const initialLevels = (): Levels =>
   Object.fromEntries(FRAMING_DIMENSIONS.map((d) => [d.id, NEUTRAL])) as Levels;
 
 export function FramingScreen({ onStart, busy = false, onBack, active }: FramingScreenProps) {
   const [levels, setLevels] = useState<Levels>(initialLevels);
-  const [custom, setCustom] = useState("");
+  const [goals, setGoals] = useState<string[]>([]);
+  const [durationMinutes, setDurationMinutes] = useState(DEFAULT_DURATION);
 
-  const start = () => {
-    const prefs: FramingPreferences = { ...levels };
-    const note = custom.trim();
-    if (note) prefs.custom = note;
-    onStart(prefs);
-  };
+const start = () => {
+  const prefs: FramingPreferences = { ...levels, durationMinutes };   
+  if (goals.length > 0) prefs.goals = goals;                         
+  onStart(prefs);
+};
 
   return (
     <Screen id="s-framing" active={active}>
@@ -47,9 +47,9 @@ export function FramingScreen({ onStart, busy = false, onBack, active }: Framing
         scope of the reflection, and the agent will follow them.
       </p>
 
-      <GoalSetter value={custom} onChange={setCustom} />
-      
-      <TimerSetter/>
+  <GoalSetter goals={goals} onGoalsChange={setGoals} />
+
+  <TimerSetter value={durationMinutes} onChange={setDurationMinutes} />
 
       <div className="framing-rows">
         {FRAMING_DIMENSIONS.map((dim) => (

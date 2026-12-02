@@ -3,16 +3,16 @@
 // Optional free-text note about how the conversation should go.
 
 import { useId,useState } from "react";
-import { CUSTOM_MAX_CHARS } from "./Logic/framingIndex";
+import { CUSTOM_MAX_CHARS, MAX_GOALS } from "./Logic/framingIndex";
 
 export interface GoalSetterProps {
-  value: string;
-  onChange: (value: string) => void;
+  goals: string[];
+  onGoalsChange: (goals: string[]) => void;
 }
 
-export function GoalSetter({ value, onChange }: GoalSetterProps) {
+export function GoalSetter({ goals, onGoalsChange }: GoalSetterProps) {
   const id = useId();
-  const [goals, setGoals] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
   const suggestedGoals = [
     "Spot when I lean on AI most",
     "Pick one habit to change",
@@ -21,18 +21,18 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
     "Understand why I reach for AI",
   ]
   
-  function AddGoal() {
-    if (goals.length < 3){
-        setGoals([...goals,value]);
-        onChange('In your own words…');
-    }
-  }
+function AddGoal() {
+  const goal = draft.trim();
+  if (!goal || goals.includes(goal) || goals.length >= MAX_GOALS) return;
+  onGoalsChange([...goals, goal]);
+  setDraft("");
+}
 
-  function SuggestedAddGoal(egg: string) {
-    if (goals.length < 3){
-        setGoals([...goals,egg]);
-    }
-  }
+
+function SuggestedAddGoal(egg: string) {
+  if (goals.includes(egg) || goals.length >= MAX_GOALS) return;
+  onGoalsChange([...goals, egg]);
+}
 
   function MaxGoalsReached(){
     if (goals.length === 3){
@@ -40,9 +40,9 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
     }
   }
 
-  function DeleteGoal(item: string){
-    setGoals(goals.filter((goal) => goal !== item));
-  }
+function DeleteGoal(item: string) {
+  onGoalsChange(goals.filter((goal) => goal !== item));
+}
   
   return (
     <section className="panel framing-custom" data-testid="goalSetter">
@@ -52,8 +52,8 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
       <div className="suggested-goal">
         {suggestedGoals.map((egg) => (
           //Set goals displayed and delete goal button
-        <button className="btn ghost pill" onClick={ () => SuggestedAddGoal(egg)}>
-            <span key={egg}>{egg}</span>
+        <button key={egg} className="btn ghost pill" onClick={ () => SuggestedAddGoal(egg)}>
+            <span>{egg}</span>
         </button>
         ))}
       </div>
@@ -62,7 +62,7 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
       {goals.map((item) => (
         //Set goals displayed and delete goal button
         <div key={item} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <div className="goal" key={item}>{item}</div>
+            <div className="goal">{item}</div>
             <button className="btn ghost" onClick={ () => DeleteGoal(item)}>Remove</button>
         </div>
       ))}
@@ -72,8 +72,8 @@ export function GoalSetter({ value, onChange }: GoalSetterProps) {
         rows={2}
         maxLength={CUSTOM_MAX_CHARS}
         placeholder="In your own words…"
-        value={value}
-        onChange={(e) => onChange(e.currentTarget.value)}
+        value={draft}
+        onChange={(e) => setDraft(e.currentTarget.value)}
       />
       <button className="btn ghost" onClick={ () => AddGoal()}>Add</button>
       <div>

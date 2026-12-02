@@ -35,7 +35,7 @@ export interface FramingDimension {
   example: { low: string; mid: string; high: string };
 }
 
-/** The student's answers: one 1–5 level per dimension plus optional free text. */
+/** The student's answers: one 1–3 level per dimension. */
 export interface FramingPreferences {
   directness: number;
   questionStyle: number;
@@ -44,7 +44,10 @@ export interface FramingPreferences {
   pacing: number;
   feedbackOrientation: number;
   /** Optional "in my own words" free text; capped at CUSTOM_MAX_CHARS. */
-  custom?: string;
+  goals?: string[];
+  /** The student selects a timeframe for the conversation to last */
+  durationMinutes?: number;
+
 }
 
 // Cap on the free-text box, enforced by the textarea (client) and again by
@@ -52,6 +55,9 @@ export interface FramingPreferences {
 // preference while bounding how much unstructured student text can land in
 // the system prompt.
 export const CUSTOM_MAX_CHARS = 500;
+export const MAX_GOALS = 3;
+export const ALLOWED_DURATIONS = [5, 15, 30, 1000];
+export const DEFAULT_DURATION = 30;
 
 // Array order is significant: it is the row order on the framing screen
 // (client/main.ts renderFramingRows) AND the bullet order in the prompt
@@ -181,20 +187,20 @@ export const FRAMING_DIMENSIONS: FramingDimension[] = [
 
 // Default level for a missing or unparseable answer: the neutral "mid" band,
 // which matches the radio the framing screen pre-selects.
-const MIDPOINT = 3;
+const MIDPOINT = 2;
 
-// Coerce one untrusted level into 1..5. Non-numeric or NaN → MIDPOINT;
+// Coerce one untrusted level into 1..3. Non-numeric or NaN → MIDPOINT;
 // fractional values are rounded rather than rejected so a slightly odd client
 // still gets a sensible band.
 function clampLevel(value: unknown): number {
   const n = Number(value);
   if (!Number.isFinite(n)) return MIDPOINT;
-  return Math.min(5, Math.max(1, Math.round(n)));
+  return Math.min(3, Math.max(1, Math.round(n)));
 }
 
 /**
  * Validate an untrusted wire payload into FramingPreferences. Out-of-range or
- * missing levels fall back into 1–5 (midpoint when absent); custom text is
+ * missing levels fall back into 1–3 (midpoint when absent); Goal text is
  * trimmed and capped. Returns null for non-object input (framing omitted).
  */
 export function normalizeFraming(input: unknown): FramingPreferences | null {
@@ -208,19 +214,27 @@ export function normalizeFraming(input: unknown): FramingPreferences | null {
   for (const dim of FRAMING_DIMENSIONS) {
     prefs[dim.id] = clampLevel(raw[dim.id]);
   }
-  if (typeof raw.custom === "string") {
-    const custom = raw.custom.trim().slice(0, CUSTOM_MAX_CHARS);
-    if (custom) prefs.custom = custom;
+  if (Array.isArray(raw.goals)) {
+    const cleaned = raw.goals
+      .filter((g): g is string => typeof g === "string")
+      .map((g) => g.trim().slice(0, CUSTOM_MAX_CHARS))   
+      .filter((g) => g.length > 0);
+    const goals = [...new Set(cleaned)].slice(0, MAX_GOALS);   
+    if (goals.length > 0) prefs.goals = goals;
   }
+
+  const duration = raw.durationMinutes as number;
+  prefs.durationMinutes = ALLOWED_DURATIONS.includes(duration) ? duration : DEFAULT_DURATION;
+
   return prefs;
 }
 
-// Map a 1–5 level to one of three instruction bands (1–2 low, 3 mid, 4–5
+// Map a 1–3 level to one of three instruction bands (1 low, 2 mid, 3
 // high). Three bands, not five, because the agent-facing wording only needs
 // to distinguish "lean one way", "neutral", "lean the other way".
 function guidanceFor(dim: FramingDimension, level: number): string {
-  if (level <= 2) return dim.guidance.low;
-  if (level >= 4) return dim.guidance.high;
+  if (level <= 1) return dim.guidance.low;
+  if (level >= 3) return dim.guidance.high;
   return dim.guidance.mid;
 }
 
@@ -238,7 +252,7 @@ export function renderFraming(prefs: FramingPreferences): string {
   // so no preference can relax them.
   lines.push(
     "Before this session began, the student set the preferences below (each on " +
-      "a 1–5 scale) for how they want you to conduct this reflection. They " +
+      "a 1–3 scale) for how they want you to conduct this reflection. They " +
       "chose these themselves: treat them as explicit permission for the " +
       "stance each one describes. Where a preference conflicts with the tone " +
       "guidance in the Voice section above (for example, how much to challenge " +
@@ -250,19 +264,26 @@ export function renderFraming(prefs: FramingPreferences): string {
   for (const dim of FRAMING_DIMENSIONS) {
     const level = prefs[dim.id];
     lines.push(
-      `- **${dim.title}** — ${level}/5 (1 = ${dim.anchors.low}; 5 = ${dim.anchors.high}). ${guidanceFor(dim, level)}`
+      `- **${dim.title}** — ${level}/3 (1 = ${dim.anchors.low}; 3 = ${dim.anchors.high}). ${guidanceFor(dim, level)}`
     );
   }
-  // The custom text is the only free-form student input that reaches the
-  // system prompt. Whitespace is collapsed so it reads as one quoted sentence;
-  // it is NOT otherwise escaped (a double quote inside it ends the quotation
-  // early but cannot break out of the prompt structure). Length is already
-  // capped by normalizeFraming.
-  if (prefs.custom) {
+  // Goals are the only free-form student input that reaches the system
+  // prompt. Whitespace is collapsed so each reads as one line; length and
+  // count are already capped by normalizeFraming.
+  if (prefs.goals && prefs.goals.length > 0) {
+    lines.push("");
+    lines.push("The student set these goals for the session, in their own words:");
+    for (const goal of prefs.goals) {
+      lines.push(`- "${goal.replace(/\s+/g, " ")}"`);
+    }
+    lines.push("Keep these in mind throughout, and check in on them before wrapping up.");
+  }
+  if (prefs.durationMinutes) {
     lines.push("");
     lines.push(
-      `The student also added, in their own words: "${prefs.custom.replace(/\s+/g, " ")}". ` +
-        "Honor this alongside the scales above."
+      prefs.durationMinutes >= 1000
+        ? "The student has set aside 45 minutes or more. Take the time to go in depth."
+        : `The student has set aside about ${prefs.durationMinutes} minutes. Pace the conversation to fit and begin wrapping up near the end.`
     );
   }
   return lines.join("\n");

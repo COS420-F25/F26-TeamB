@@ -1,4 +1,3 @@
-import { useState } from "react"
 
 const options = [
         {label: '5 minutes', timer: 5, whatToExpect: 'A very quick review of one conversation.'},
@@ -6,32 +5,37 @@ const options = [
         {label: '30 minutes', timer: 30, whatToExpect: 'A focused review of a few recent conversations and one or two emerging patterns.'},
         {label: '45+ minutes', timer: 1000, whatToExpect: 'A indepth review of one to many conversation.'}
     ]
-function whatToExpect(time: string){
+    
+function whatToExpect(minutes: number){
         for (const item of options){
-            if (item.label === time){
+            if (item.timer === minutes){
                 return item.whatToExpect;
             }
         }
     }
 
 
-export function TimerSetter() {
-    const [time, setTimer] = useState('30 minutes');
+export interface TimerSetterProps {
+    value: number;
+    onChange: (minutes: number) => void;
+}
+
+export function TimerSetter({ value, onChange }: TimerSetterProps) {
     return(
         <section className="panel framing-custom" data-testid="timerSetter">
             <label>
                 <strong>Choose how long you would like to reflect. KAIte will pace the conversation and begin wrapping up near the end.</strong>
             </label>
             <div className="panel timer-custom">
-                <select className="panel soft timer-sub-custom" value={time} onChange={(e) => setTimer(e.target.value)}>
-                    {options.map((time) => (
-                    <option key={time.timer} value={time.label}>
-                        {time.label}
+                <select className="panel soft timer-sub-custom" value={value} onChange={(e) => onChange(Number(e.target.value))}>
+                    {options.map((option) => (
+                    <option key={option.timer} value={option.timer}>
+                        {option.label}
                     </option>
                     ))}
                 </select>
                 <div className="panel soft timer-sub-custom">
-                    {whatToExpect(time)}
+                    {whatToExpect(value)}
                 </div>
             </div>
 

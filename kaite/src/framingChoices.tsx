@@ -41,7 +41,7 @@ export function LikertRow({ dimension, value, onChange }: LikertRowProps) {
       <div  className="likert-scale">
 
           {LEVELS.map((level,i) => (
-            <section className="likert-example">Example:
+            <section className="likert-example" key={level}>Example:
               <div>
                 <span>{dimension.example[ANCHORS[i]]}</span>
               </div>
