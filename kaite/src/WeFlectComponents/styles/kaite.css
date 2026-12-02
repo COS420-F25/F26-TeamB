@@ -910,6 +910,17 @@
   resize: vertical;
 }
 
+.kaite .timer-custom {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  max-width: 640px;
+}
+
+.kaite .timer-sub-custom {
+  max-width: 640px;
+}
+
 .kaite .leaf {
   max-width: 820px;
   margin: 0 auto;
