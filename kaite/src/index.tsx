@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
-import { FramingScreen } from './FramingChoicesScreen';
+import { FramingChoicesScreen } from './FramingChoicesScreen';
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(
@@ -14,7 +14,7 @@ const preview = new URLSearchParams(window.location.search).get('preview');
 root.render(
   <React.StrictMode>
     {preview === 'framing' ? (
-      <FramingScreen
+      <FramingChoicesScreen
         onStart={(prefs) => console.log('onStart', prefs)}
         onBack={() => console.log('onBack')}
       />

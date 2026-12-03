@@ -32,6 +32,31 @@
   --shadow: 0 1px 2px rgba(38,41,43,.06), 0 10px 30px rgba(38,41,43,.07);
 }
 
+@media (prefers-color-scheme: dark) {
+  .kaite {
+    --paper: #121212;
+    --paper-2: #1C1C1B;
+    --card: #262624;
+    --ink: #ECECE6;
+    --ink-soft: #CFCFC8;
+    --margin-ink: #A3ABAD;
+    --rule: #3A3B37;
+    --rule-2: #50524C;
+    --you: #A9C4AC;
+    --you-soft: #7F9A83;
+    --you-fill: #2C3A2E;
+    --ai: #8FA9B3;
+    --ai-fill: #2F3D43;
+    --amber: #E0B56A;
+    --amber-fill: #3D3220;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  .kaite .btn.primary {
+    color: #121212;
+  }
+}
+
 .kaite, .kaite * {
   box-sizing: border-box;
 }

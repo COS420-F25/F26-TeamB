@@ -21,18 +21,18 @@ export function GoalSetter({ goals, onGoalsChange }: GoalSetterProps) {
     "Understand why I reach for AI",
   ]
   
-function AddGoal() {
-  const goal = draft.trim();
-  if (!goal || goals.includes(goal) || goals.length >= MAX_GOALS) return;
-  onGoalsChange([...goals, goal]);
-  setDraft("");
-}
+  function AddGoal() {
+    const goal = draft.trim();
+    if (!goal || goals.includes(goal) || goals.length >= MAX_GOALS) return;
+    onGoalsChange([...goals, goal]);
+    setDraft("");
+  }
 
 
-function SuggestedAddGoal(egg: string) {
-  if (goals.includes(egg) || goals.length >= MAX_GOALS) return;
-  onGoalsChange([...goals, egg]);
-}
+  function SuggestedAddGoal(egg: string) {
+    if (goals.includes(egg) || goals.length >= MAX_GOALS) return;
+    onGoalsChange([...goals, egg]);
+  }
 
   function MaxGoalsReached(){
     if (goals.length === 3){
@@ -40,9 +40,9 @@ function SuggestedAddGoal(egg: string) {
     }
   }
 
-function DeleteGoal(item: string) {
-  onGoalsChange(goals.filter((goal) => goal !== item));
-}
+  function DeleteGoal(item: string) {
+    onGoalsChange(goals.filter((goal) => goal !== item));
+  }
   
   return (
     <section className="panel framing-custom" data-testid="goalSetter">

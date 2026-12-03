@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { FramingScreen } from "./FramingChoicesScreen";
+import { FramingChoicesScreen } from "./FramingChoicesScreen";
 import userEvent from '@testing-library/user-event';
 import { FramingPreferences } from "./Logic/framingIndex";
 import exp from 'constants';
@@ -8,7 +8,7 @@ import exp from 'constants';
 
 //Test for rendering framing choices component
 test('renders framing choices', () => {
-    render(<FramingScreen onStart={function (framing: FramingPreferences): void {
+    render(<FramingChoicesScreen onStart={function (framing: FramingPreferences): void {
         throw new Error('Function not implemented.');
     } } onBack={function (): void {
         throw new Error('Function not implemented.');
@@ -19,7 +19,7 @@ test('renders framing choices', () => {
 })
 //Test for rendering timer component 
 test('renders timerSetter component', () => {
-    render(<FramingScreen onStart={function (framing: FramingPreferences): void {
+    render(<FramingChoicesScreen onStart={function (framing: FramingPreferences): void {
         throw new Error('Function not implemented.');
     } } onBack={function (): void {
         throw new Error('Function not implemented.');
@@ -30,7 +30,7 @@ test('renders timerSetter component', () => {
 })
 //Test for rendering goals components
 test('renders goalSetter components', () => {
-    render(<FramingScreen onStart={function (framing: FramingPreferences): void {
+    render(<FramingChoicesScreen onStart={function (framing: FramingPreferences): void {
         throw new Error('Function not implemented.');
     } } onBack={function (): void {
         throw new Error('Function not implemented.');
@@ -43,7 +43,7 @@ test('renders goalSetter components', () => {
 //Test for Add button adding goals to array 
 test('Add button adds goal to array', async () => {
     const user = userEvent.setup();
-    render(<FramingScreen onStart={function (framing: FramingPreferences): void {
+    render(<FramingChoicesScreen onStart={function (framing: FramingPreferences): void {
         throw new Error('Function not implemented.');
     } } onBack={function (): void {
         throw new Error('Function not implemented.');
@@ -62,7 +62,7 @@ test('Add button adds goal to array', async () => {
 
 //Test for framing choices example 
 test('Screen displays framing choices example', async () => {
-    render(<FramingScreen onStart={function (framing: FramingPreferences): void {
+    render(<FramingChoicesScreen onStart={function (framing: FramingPreferences): void {
         throw new Error('Function not implemented.');
     } } onBack={function (): void {
         throw new Error('Function not implemented.');

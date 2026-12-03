@@ -10,7 +10,7 @@ import { LikertRow } from "./framingChoices";
 import { Screen } from "./framingChoicesScreenWrapper";
 import { TimerSetter } from "./timerSetter";
 
-export interface FramingScreenProps {
+export interface FramingChoicesScreenProps {
   /** Called with the chosen preferences when the student begins the reflection. */
   onStart: (framing: FramingPreferences) => void;
   /** True while the session is being created: the button is disabled. */
@@ -27,7 +27,7 @@ const NEUTRAL = 2;
 const initialLevels = (): Levels =>
   Object.fromEntries(FRAMING_DIMENSIONS.map((d) => [d.id, NEUTRAL])) as Levels;
 
-export function FramingScreen({ onStart, busy = false, onBack, active }: FramingScreenProps) {
+export function FramingChoicesScreen({ onStart, busy = false, onBack, active }: FramingChoicesScreenProps) {
   const [levels, setLevels] = useState<Levels>(initialLevels);
   const [goals, setGoals] = useState<string[]>([]);
   const [durationMinutes, setDurationMinutes] = useState(DEFAULT_DURATION);
