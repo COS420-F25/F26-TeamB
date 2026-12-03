@@ -1,4 +1,4 @@
-// src/client/summarize.ts
+// src/screens/reflctionsummary/summarize.ts
 //
 // Derives the spec's ReflectionSummary (Documents/WeFlect_Specification.md §5a)
 // from a normalized ConversationLog. Runs entirely client-side; only the

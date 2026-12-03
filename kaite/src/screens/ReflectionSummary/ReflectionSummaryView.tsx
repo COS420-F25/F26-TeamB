@@ -1,6 +1,8 @@
+// src/screens/reflctionsummary/reflectionsummaryview.tsx
+
 import ( useState ) from 'react';
 import { useState, type ConversationLog, type ReflectionSummary2 } from 'react';
-import { ReflectionController } from "./ReflectionController";
+import { ReflectionController } from 
 
 interface ReflectionSummaryProps {
     aiLogs: ConversationLog;

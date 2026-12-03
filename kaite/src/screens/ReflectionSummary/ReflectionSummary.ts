@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-// src/screens/ReflectionSummary/ReflectionSummary.ts
-=======
-// src/reflection.ts
->>>>>>> main
+// src/screens/reflctionsummary/reflection.ts
 //
 // Renders a (redacted, derived) ReflectionSummary into a readable evidence
 // block for the agent's system prompt. The agent cites THIS, not raw logs —
@@ -70,11 +66,7 @@ lines.push("### Domains");
 
   // Ownership
   lines.push("### Ownership");
-<<<<<<< HEAD
-  lines.push(`- ${p.ownership.label} (not a grade)`);
-=======
   lines.push(`- ${s.ownership.label} (not a grade)`);
->>>>>>> main
   lines.push("");
 
 // Prompting behavior
