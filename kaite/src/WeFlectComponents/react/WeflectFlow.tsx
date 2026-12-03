@@ -15,7 +15,7 @@ import type { FramingPreferences } from "../logic/framing";
 import type { ConversationLog, RedactionResult, ReflectionSummary } from "../logic/types";
 import { applyDecisions, RedactionDecisions } from "../logic/findings";
 import { redactConversations } from "../logic/redaction";
-import { summarize } from "../logic/summary";
+import { summarize } from "../../screens/ReflectionSummary/Summarize";
 import type { ReflectionServer } from "../server/types";
 import { defaultDecisions } from "./lib/decisions";
 import { FramingScreen } from "./screens/FramingScreen";
