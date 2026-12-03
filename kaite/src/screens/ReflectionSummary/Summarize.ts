@@ -1,17 +1,6 @@
 // src/screens/reflctionsummary/summarize.ts
-//
-// Derives the spec's ReflectionSummary (Documents/WeFlect_Specification.md §5a)
-// from a normalized ConversationLog. Runs entirely client-side; only the
-// returned summary is sent to the server / model. The input is the DECIDED,
-// redacted log (main.ts applies review decisions first), so titles that reach
-// `examples` are already redacted.
-//
-// Classification is keyword-based in v1: case-insensitive substring hits over
-// the user's own turns (assistant text is ignored so the model's vocabulary
-// cannot vote). The spec explicitly accepts that this will misclassify some
-// conversations, and the agent is told to treat all of it as hypotheses the
-// student can correct. Every threshold below is a hand-picked constant;
-// where no rationale is recorded the comment says so.
+// Derives an AI usage summary from the user's conversation logs. Runs client-side to protect redacted user AI logs.
+// Keyword-based classifications are estimated rather than collapseTextChangeRangesAcrossMultipleVersions.
 
 import {
   Conversation,
