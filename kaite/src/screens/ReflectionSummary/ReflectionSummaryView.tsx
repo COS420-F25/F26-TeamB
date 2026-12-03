@@ -1,9 +1,7 @@
 // src/screens/reflctionsummary/reflectionsummaryview.tsx
 
-import React, ( useState, useMemo ) from 'react';
-import { ConversationLog, ReflectionSummary } from '../../WeFlectComponents';
-import { ReflectionController } from './ReflectionController';
-import { renderSummary } from './ReflectionSummary';
+import { useState } from 'react';
+import type { ConversationLog, ReflectionSummary } from '../../WeFlectComponents';
 
 interface ReflectionSummaryProps {
     aiLogs: ConversationLog;
@@ -12,55 +10,35 @@ interface ReflectionSummaryProps {
         setAILogs: React.Dispatch<React.SetStateAction<ConversationLog>>;
 }
 
-function ReflectionSummaryView({
-    UploadAILogScreen, generateSummary: ReflectionSummaryProps }) {
+export function ReflectionSummaryView({aiLogs, generateSummary, screenSetter, setAILogs}: ReflectionSummaryProps) {
         const [isLoading, setIsLoading]=useState<string | null>(null);
-        const [summary, setSummary]=useState<ReflectionSummary| null>(null);
-
-        const hasLogs = aiLogs.conversations.length > 0;
-        function handleGenerateSummary() {
-            if (!hasLogs) 
-                setIsLoading(true);
-                setError(null);
-                return aiLogs;
-        }
-
-        try {
-            const result: Awaited handleGenerateSummary(aiLogs);
-            setSummary(result);
-        } catch {
-            setError("Failed to generate summary")
-        }
-    }
-import ( useState ) from 'react';
-import { useState, type ConversationLog, type ReflectionSummary2 } from 'react';
-import { ReflectionController } from "./ReflectionController";
-
-interface ReflectionSummaryProps {
-    aiLogs: ConversationLog;
-    generateSummary: ( logs: ConversationLog ) => Promise<ReflectionSummary2>;
-        screenSetter: React.Dispatch<React.SetStateAction<number>>;
-        setAILogs: React.Dispatch<React.SetStateAction<ConversationLog>>;
-}
-
-function ReflectionSummaryView({
-    UploadAILogScreen, generateSummary: ReflectionSummaryProps }) {
-        const [isLoading, setIsLoading]=useState<string | null>(null);
-        const [summary, setSummary]=useState<ReflectionSummary| null>(null);
         const [error, setError]=useState<string | null>(null);
-
+        const [summary, setSummary]=useState<ReflectionSummary | null>(null);
         const hasLogs = aiLogs.conversations.length > 0;
-        function handleGenerateSummary() {
-            if (!hasLogs) 
-                setIsLoading(true);
-                setError(null);
-                return aiLogs;
-        }
+
+        async function handleGenerateSummary() {
+            if (!hasLogs) {
+                return;
+            }
+
+        setIsLoading(true);
+        setError(null);
 
         try {
-            const result: Awaited handleGenerateSummary(aiLogs);
+            const result: await generateSummary(aiLogs);
             setSummary(result);
         } catch {
             setError("Failed to generate summary")
-        } 
-    }
+        } finally {
+            setIsLoading(false);
+        }
+    } return (
+        <div>
+            <button onClick => {handleGenerateSummary}
+            disabled={!hasLogs || isLoading}>
+                {isLoading ? "Generating..." : "Generate Summary"}</button>
+                {error && <p>{error}</p>}}
+        </div>
+    );
+}
+    
