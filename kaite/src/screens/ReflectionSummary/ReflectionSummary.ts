@@ -66,7 +66,7 @@ lines.push("### Domains");
 
   // Ownership
   lines.push("### Ownership");
-  lines.push(`- ${p.ownership.label} (not a grade)`);
+  lines.push(`- ${s.ownership.label} (not a grade)`);
   lines.push("");
 
 // Prompting behavior
