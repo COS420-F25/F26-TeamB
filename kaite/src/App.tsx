@@ -14,7 +14,8 @@ function App(): React.JSX.Element {
     <LoginScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />,
     <MainDashboardScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />,
     <UploadAILogScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />,
-    <GoalConfigScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />
+    <GoalConfigScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />,
+    // <ReflectionSummaryScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />
   ];
 
   return (
