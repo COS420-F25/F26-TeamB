@@ -1,5 +1,5 @@
-import { summarize } from "./index";
-import { Conversation, ConversationLog } from "../types";
+import { summarize } from "./Summarize";
+import { Conversation, ConversationLog } from '../../WeFlectComponents';
 
 /**
  * Tests summarize function for an empty conversation log.

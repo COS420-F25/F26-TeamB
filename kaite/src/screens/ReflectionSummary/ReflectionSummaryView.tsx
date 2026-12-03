@@ -1,12 +1,13 @@
 // src/screens/reflctionsummary/reflectionsummaryview.tsx
 
-import ( useState ) from 'react';
-import { useState, type ConversationLog, type ReflectionSummary2 } from 'react';
-import { ReflectionController } from 
+import React, ( useState, useMemo ) from 'react';
+import { ConversationLog, ReflectionSummary } from '../../WeFlectComponents';
+import { ReflectionController } from './ReflectionController';
+import { renderSummary } from './ReflectionSummary';
 
 interface ReflectionSummaryProps {
     aiLogs: ConversationLog;
-    generateSummary: ( logs: ConversationLog ) => Promise<ReflectionSummary2>;
+        generateSummary: ( logs: ConversationLog ) => Promise<ReflectionSummary>;
         screenSetter: React.Dispatch<React.SetStateAction<number>>;
         setAILogs: React.Dispatch<React.SetStateAction<ConversationLog>>;
 }
