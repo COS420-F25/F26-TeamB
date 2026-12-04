@@ -1,13 +1,32 @@
 // src/screens/ReflectionSummary/ReflectionSummaryView.tsx
+//
+// The AI usage summary shown after the reflection conversation. It is built
+// from the REDACTED logs and generated as soon as the view opens, so the
+// student only clicks once ("Generate summary" in the chat).
 
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import './ReflectionSummaryView.css';
+import {
+    MDBContainer,
+    MDBRow,
+    MDBCol,
+    MDBCard,
+    MDBCardBody,
+} from 'mdb-react-ui-kit';
+import 'mdb-react-ui-kit/dist/css/mdb.min.css';
 import type { ConversationLog, ReflectionSummary } from '../../WeFlectComponents';
+import { pct, round } from './ReflectionSummary';
 
 interface ReflectionSummaryProps {
+    /** The redacted logs; never the raw upload. */
     aiLogs: ConversationLog;
     generateSummary: (logs: ConversationLog) => Promise<ReflectionSummary>;
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
     setAILogs: React.Dispatch<React.SetStateAction<ConversationLog>>;
+}
+
+function plural(count: number, word: string): string {
+    return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
 export function ReflectionSummaryView({ aiLogs, generateSummary, screenSetter, setAILogs }: ReflectionSummaryProps) {
@@ -34,27 +53,90 @@ export function ReflectionSummaryView({ aiLogs, generateSummary, screenSetter, s
         }
     }
 
+    // Generate once, when the view opens.
+    useEffect(() => {
+        void handleGenerateSummary();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     return (
-        <div>
-            {/* One summary per reflection: the button goes away once it is shown. */}
-            {!summary && (
-                <button onClick={handleGenerateSummary} disabled={!hasLogs || isLoading}>
-                    {isLoading ? "Generating..." : "Generate summary"}
-                </button>
-            )}
-            {error && <p>{error}</p>}
+        <MDBContainer className="reflection-summary-page">
+            {isLoading && <p className="reflection-summary-status">Generating summary...</p>}
+            {error && <p className="reflection-summary-status" role="alert">{error}</p>}
             {summary && (
                 <section aria-label="AI usage summary">
-                    <h2>AI usage summary</h2>
+                    <p className="reflection-summary-eyebrow">Your reflection</p>
+                    <h2 className="reflection-summary-title">AI usage summary</h2>
+                    <p>
+                        Everything here is an <strong>observation to check against your own memory</strong>:
+                        the parser is approximate, and your interpretation always wins.
+                    </p>
+
+                    <h3>How often and when</h3>
                     <ul>
-                        <li>Conversations: {summary.intensity.conversationCount}</li>
-                        <li>Prompts: {summary.intensity.userPromptCount}</li>
-                        <li>Ownership: {summary.ownership.label}</li>
-                        <li>Domains: {summary.domains.map((d) => d.label).join(", ")}</li>
-                        <li>Purposes: {summary.purposes.map((p) => p.label).join(", ")}</li>
+                        <li>
+                            <strong>{plural(summary.intensity.conversationCount, 'conversation')}</strong>
+                            {summary.intensity.firstDate && summary.intensity.lastDate &&
+                                ` from ${summary.intensity.firstDate.slice(0, 10)} to ${summary.intensity.lastDate.slice(0, 10)}`}
+                            , with {plural(summary.intensity.userPromptCount, 'total prompt')}.
+                        </li>
+                        <li>An average of <strong>{round(summary.intensity.avgPromptsPerConversation)} prompts per conversation</strong>.</li>
+                        <li>
+                            <strong>{pct(summary.intensity.multiTurnRatio)} of your conversations were back-and-forth</strong>,
+                            and {pct(summary.intensity.singleTurnRatio)} were one-and-done.
+                        </li>
                     </ul>
+
+                    <h3>Where AI showed up</h3>
+                    <ul>
+                        {summary.domains.map((d) => (
+                            <li key={d.domain}>{d.label}: {pct(d.share)}</li>
+                        ))}
+                    </ul>
+
+                    <h3>Why the conversations happened</h3>
+                    <MDBRow className="g-2">
+                        {summary.purposes.map((p) => (
+                            <MDBCol md="6" key={p.purpose}>
+                                <MDBCard className="reflection-summary-card">
+                                    <MDBCardBody className="reflection-summary-purpose">
+                                        <span>{p.label}</span>
+                                        <strong>{pct(p.share)}</strong>
+                                    </MDBCardBody>
+                                </MDBCard>
+                            </MDBCol>
+                        ))}
+                    </MDBRow>
+
+                    <h3>Ownership and work split</h3>
+                    <p>The overall signal reads as <strong>“{summary.ownership.label}.”</strong> This isn't a grade.</p>
+
+                    <h3>How you prompt and interact</h3>
+                    <ul>
+                        <li>Average prompt length: about {Math.round(summary.prompting.avgUserPromptLength)} characters.</li>
+                        <li>{pct(summary.prompting.specificityRatio)} look specific and context-rich.</li>
+                        <li>You followed up after the first answer in {pct(summary.interaction.followUpRate)} of chats.</li>
+                        <li>You revised or pushed back in {pct(summary.interaction.revisionRate)}.</li>
+                        <li>You asked for an explanation in {pct(summary.interaction.explanationSeekingRate)}.</li>
+                    </ul>
+
+                    {summary.hasCollaborationSignal && (
+                        <>
+                            <h3>Collaboration</h3>
+                            <ul>
+                                <li>Group work mentioned</li>
+                            </ul>
+                        </>
+                    )}
+
+                    <MDBCard className="reflection-summary-card reflection-summary-curious">
+                        <MDBCardBody>
+                            <p className="reflection-summary-eyebrow">One thing to stay curious about</p>
+                            <p>{summary.reliance.caveat}</p>
+                        </MDBCardBody>
+                    </MDBCard>
                 </section>
             )}
-        </div>
+        </MDBContainer>
     );
 }

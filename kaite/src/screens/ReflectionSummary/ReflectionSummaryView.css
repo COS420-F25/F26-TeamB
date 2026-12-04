@@ -1,0 +1,59 @@
+/* Colors and fonts follow the KAIte palette (WeFlectComponents/styles/kaite.css),
+   copied here so this screen does not depend on WeFlect styles. */
+.reflection-summary-page {
+  --summary-card: #FBFBF7;
+  --summary-ink: #26292B;
+  --summary-muted: #4F5B5F;
+  --summary-rule: #D4D4CC;
+  --summary-accent: #3E5641;
+  --summary-callout: #E3E6DF;
+  --summary-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+
+  max-width: 46rem;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--summary-ink);
+}
+
+.reflection-summary-page h2,
+.reflection-summary-page h3 {
+  font-family: var(--summary-serif);
+  color: var(--summary-ink);
+}
+
+.reflection-summary-page h3 {
+  font-size: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.reflection-summary-title {
+  font-size: 2.25rem;
+}
+
+.reflection-summary-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--summary-muted);
+  margin-bottom: 0.25rem;
+}
+
+.reflection-summary-status {
+  color: var(--summary-muted);
+}
+
+.reflection-summary-card {
+  background: var(--summary-card);
+  border: 1px solid var(--summary-rule);
+  box-shadow: none;
+}
+
+.reflection-summary-purpose {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+
+.reflection-summary-curious {
+  margin-top: 2rem;
+  background: var(--summary-callout);
+}

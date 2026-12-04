@@ -8,12 +8,12 @@ import type { ReflectionSummary } from "../../WeFlectComponents/logic/types/inde
 
 // Whole-percent formatting for 0..1 shares: the model should quote "40%",
 // not "0.4".
-function pct(x: number): string {
+export function pct(x: number): string {
   return `${Math.round(x * 100)}%`;
 }
 
 // One decimal place for averages (e.g. prompts per conversation).
-function round(x: number): string {
+export function round(x: number): string {
   return (Math.round(x * 10) / 10).toString();
 }
 
