@@ -2,24 +2,8 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { ReflectionSummaryView } from "./ReflectionSummaryView"
 import { summarize } from "./Summarize";
-import type { ConversationLog } from "../../WeFlectComponents";
+import { validLog } from "../../testData/validLog";
 
-/**
- * Mock conversation for testing without importing files.
- */
-const validLog: ConversationLog = { source: "unknown", conversations: [{
-    id: "test-1",
-    title: "Learning TypeScript?",
-    turns: [
-        {role: "user", text: "Can you explain TypeScript?"},
-        {role: "assistant", text: "TypeScript adds types to JavaScript."}
-        ],
-    metadata: {
-        userPromptCount: 1,
-        turnCount: 2,
-        multiTurn: false,
-        avgUserPromptLength: 27},
-}]};
 
 /**
  * Tests that the summary is requested from the logs as soon as the view opens.

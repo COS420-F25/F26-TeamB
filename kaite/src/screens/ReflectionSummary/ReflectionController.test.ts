@@ -1,23 +1,7 @@
 import { ReflectionController } from "./ReflectionController";
 import { summarize } from "./Summarize";
 import type { ConversationLog } from "../../WeFlectComponents";
-
-/**
- * Mock conversation for testing without importing files.
- */
-const validLog: ConversationLog = { source: "unknown", conversations: [{
-    id: "test-1",
-    title: "Learning TypeScript?",
-    turns: [
-        {role: "user", text: "Can you explain TypeScript?"},
-        {role: "assistant", text: "TypeScript adds types to JavaScript."}
-        ],
-    metadata: {
-        userPromptCount: 1,
-        turnCount: 2,
-        multiTurn: false,
-        avgUserPromptLength: 27},
-}]};
+import { validLog } from "../../testData/validLog";
 
 const emptyLog: ConversationLog = { source: "unknown", conversations: [] };
 
