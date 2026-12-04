@@ -10,7 +10,8 @@
  * properties on .kaite to re-theme.
  */
 
-.kaite {
+.kaite,
+.kaite-page {
   --paper: #EAEAE4;
   --paper-2: #F2F2EC;
   --card: #FBFBF7;
@@ -26,35 +27,44 @@
   --ai-fill: #C9D4D9;
   --amber: #8A5A12;
   --amber-fill: #E8D9BF;
+  --on-you: #F4F6F2;
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --shadow: 0 1px 2px rgba(38,41,43,.06), 0 10px 30px rgba(38,41,43,.07);
 }
 
+/* System dark mode. Same palette as the other KAIte screens (see the
+ * --goal-* and --upload-* dark blocks), mapped onto this file's roles. */
 @media (prefers-color-scheme: dark) {
-  .kaite {
+  .kaite,
+  .kaite-page {
     --paper: #121212;
-    --paper-2: #1C1C1B;
-    --card: #262624;
-    --ink: #ECECE6;
-    --ink-soft: #CFCFC8;
-    --margin-ink: #A3ABAD;
-    --rule: #3A3B37;
-    --rule-2: #50524C;
-    --you: #A9C4AC;
-    --you-soft: #7F9A83;
-    --you-fill: #2C3A2E;
-    --ai: #8FA9B3;
-    --ai-fill: #2F3D43;
-    --amber: #E0B56A;
-    --amber-fill: #3D3220;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    --paper-2: #403939;
+    --card: #332d2d;
+    --ink: #ffffff;
+    --ink-soft: #dcd8d8;
+    --margin-ink: #a9a3a3;
+    --rule: #595151;
+    --rule-2: #777171;
+    --you: #9dbfa2;
+    --you-soft: #7d9a81;
+    --you-fill: #2f3d31;
+    --ai: #9fb6bf;
+    --ai-fill: #2e393d;
+    --amber: #e0b060;
+    --amber-fill: #43361f;
+    --on-you: #121212;
+    --shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
   }
+}
 
-  .kaite .btn.primary {
-    color: #121212;
-  }
+/* Full-width backdrop for a host page that holds .kaite screens, so the area
+ * either side of the 960px column matches the screens instead of showing the
+ * host page's background. */
+.kaite-page {
+  min-height: 100vh;
+  background: var(--paper);
 }
 
 .kaite, .kaite * {
@@ -143,7 +153,7 @@
 .kaite .btn.primary {
   background: var(--you);
   border-color: var(--you);
-  color: #F4F6F2;
+  color: var(--on-you);
 }
 
 .kaite .btn.primary:disabled {

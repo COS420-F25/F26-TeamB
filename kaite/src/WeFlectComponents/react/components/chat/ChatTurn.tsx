@@ -1,6 +1,6 @@
 // KAIte/react/components/chat/ChatTurn.tsx
 //
-// One bubble in the reflection log: the student's message, or a WeFlect reply
+// One bubble in the reflection log: the student's message, or a KAIte reply
 // with its evidence notes.
 
 import type { ChatTurnData } from "../../hooks/useReflectionChat";
@@ -38,7 +38,7 @@ export function ChatTurn({ turn }: ChatTurnProps) {
 
   return (
     <div className="turn weflect">
-      <div className="who">WeFlect</div>
+      <div className="who">KAIte</div>
       {body}
       {turn.evidence.map((text, i) => (
         <EvidenceNote key={i} text={text} />
