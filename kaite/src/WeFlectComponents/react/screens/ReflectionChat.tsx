@@ -1,7 +1,7 @@
 // KAIte/react/screens/ReflectionChat.tsx
 //
-// Full reflection chat page: the log of turns and the composer. There is no
-// end button; the student decides when the conversation is over.
+// Full reflection chat page: the log of turns and the composer. The student
+// decides when the conversation is over by clicking "Generate summary".
 
 import { ChatLog } from "../components/chat/ChatLog";
 import { Composer } from "../components/chat/Composer";
@@ -17,9 +17,11 @@ export interface ReflectionChatProps {
   active?: boolean;
   /** Tells the parent component when the user wants to end the reflection conversation. */
   onRequestSummary: () => void;
+  /** True once the summary is shown; the Generate summary button then disappears. */
+  summaryShown?: boolean;
 }
 
-export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummary}: ReflectionChatProps) {
+export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummary, summaryShown = false }: ReflectionChatProps) {
   const chat = useReflectionChat(sessionId, sendMessage);
   // The summary comes after a conversation: the student must have replied at least once.
   const hasReplied = chat.turns.some((t) => t.role === "you");
@@ -30,9 +32,11 @@ export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummar
       <div className="leaf">
         <ChatLog turns={chat.turns} />
         <Composer disabled={chat.busy} onSend={chat.send} onSkip={chat.skip} />
-        <button type="button" className="btn primary" 
-          disabled={chat.busy || !sessionId || !hasReplied}
-          onClick={onRequestSummary}>Get detailed AI usage summary</button>
+        {!summaryShown && (
+          <button type="button" className="btn primary"
+            disabled={chat.busy || !sessionId || !hasReplied}
+            onClick={onRequestSummary}>Generate summary</button>
+        )}
       </div>
     </Screen>
   );

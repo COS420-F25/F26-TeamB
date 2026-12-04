@@ -16,7 +16,7 @@ beforeAll(() => {
     window.scrollTo = jest.fn() as unknown as typeof window.scrollTo;
 });
 
-const summaryButton = () => screen.getByRole("button", { name: "Get detailed AI usage summary" });
+const summaryButton = () => screen.getByRole("button", { name: "Generate summary" });
 
 // ---------------------------------------------------------------------------
 // TDD tests: written before the behavior they describe.
@@ -50,4 +50,14 @@ test("Summary button requests the summary after the student has replied", async 
     fireEvent.click(summaryButton());
 
     expect(onRequestSummary).toHaveBeenCalledTimes(1);
+});
+
+/**
+ * Once the summary is shown, the Generate summary button disappears.
+ */
+test("Summary button disappears once the summary is shown", async () => {
+    render(<ReflectionChat sessionId="session-1" sendMessage={makeServer()} active onRequestSummary={jest.fn()} summaryShown />);
+    await screen.findByText("What did you use AI for this week?");
+
+    expect(screen.queryByRole("button", { name: "Generate summary" })).not.toBeInTheDocument();
 });
