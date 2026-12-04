@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import './ReflectionSummaryView.css';
 import {
+    MDBBtn,
     MDBContainer,
     MDBRow,
     MDBCol,
@@ -27,6 +28,9 @@ interface ReflectionSummaryProps {
     generateSummary: (logs: ConversationLog) => Promise<ReflectionSummary>;
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
 }
+
+/** Index of the main dashboard in App's screen list. */
+const DASHBOARD_SCREEN_INDEX = 1;
 
 function plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -152,6 +156,10 @@ export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary
                             <p>{summary.reliance.caveat}</p>
                         </MDBCardBody>
                     </MDBCard>
+
+                    <MDBBtn className="reflection-summary-back" onClick={() => screenSetter(DASHBOARD_SCREEN_INDEX)}>
+                        Back to dashboard
+                    </MDBBtn>
                 </section>
             )}
         </MDBContainer>

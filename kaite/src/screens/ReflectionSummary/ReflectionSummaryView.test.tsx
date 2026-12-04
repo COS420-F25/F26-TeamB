@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { ReflectionSummaryView } from "./ReflectionSummaryView"
 import { summarize } from "./Summarize";
@@ -125,4 +125,18 @@ test("Leaves out the reflection conversation when there are no questions", async
 
     await screen.findByRole("region", {name: "AI usage summary"});
     expect(screen.queryByRole("region", {name: "Your reflection conversation"})).not.toBeInTheDocument();
+});
+
+/**
+ * Tests that "Back to dashboard" takes the student to the main dashboard (screen 1).
+ */
+test("Back to dashboard goes to the main dashboard", async () => {
+    const screenSetter = jest.fn();
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={screenSetter}
+    />);
+
+    fireEvent.click(await screen.findByRole("button", {name: "Back to dashboard"}));
+
+    expect(screenSetter).toHaveBeenCalledWith(1);
 });

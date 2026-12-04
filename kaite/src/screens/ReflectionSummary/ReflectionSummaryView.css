@@ -77,3 +77,8 @@
   margin-top: 2rem;
   background: var(--summary-callout);
 }
+
+.reflection-summary-back {
+  margin-top: 1.5rem;
+  background: var(--summary-accent);
+}
