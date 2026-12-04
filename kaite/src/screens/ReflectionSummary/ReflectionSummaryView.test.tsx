@@ -3,6 +3,7 @@ import "@testing-library/jest-dom";
 import { ReflectionSummaryView } from "./ReflectionSummaryView"
 import { summarize } from "./Summarize";
 import { validLog } from "../../testData/validLog";
+import type { ReflectionTurn } from "./ReflectionController";
 
 
 /**
@@ -68,21 +69,60 @@ test("Shows an error message when the summary fails to generate", async () => {
 });
 
 /**
- * Tests that the Collaboration section only appears when the logs mention group work.
+ * Tests that "Group work mentioned" appears under Ownership and work split only when the logs mention group work.
  */
-test("Shows Collaboration only when group work is mentioned", async () => {
+test("Mentions group work only when the logs show it", async () => {
     const summary = summarize(validLog);
     const { unmount } = render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue({ ...summary, hasCollaborationSignal: false })}
         screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
     await screen.findByRole("region", {name: "AI usage summary"});
-    expect(screen.queryByText("Group work mentioned")).not.toBeInTheDocument();
+    expect(screen.queryByText("Group work mentioned.")).not.toBeInTheDocument();
     unmount();
 
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue({ ...summary, hasCollaborationSignal: true })}
         screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
-    expect(await screen.findByText("Group work mentioned")).toBeInTheDocument();
+    expect(await screen.findByText("Group work mentioned.")).toBeInTheDocument();
+});
+
+/**
+ * Mock reflection conversation: one answered question and one skipped question.
+ */
+const reflectionTurns: ReflectionTurn[] = [
+    { role: "weflect", text: "Where does AI feel most like a collaborator?" },
+    { role: "you", text: "When I'm debugging." },
+    { role: "weflect", text: "Do you check the answers it gives you?" },
+    { role: "weflect", text: "What would you do differently next time?" },
+    { role: "you", text: "Ask for explanations more." },
+];
+
+/**
+ * Tests that the reflection conversation is summarized: counts, each question, and the reply or "Skipped".
+ */
+test("Shows the reflection conversation with each question and reply", async () => {
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={reflectionTurns}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+    />);
+
+    const section = await screen.findByRole("region", {name: "Your reflection conversation"});
+    expect(section).toHaveTextContent("You answered 2 of 3 questions and skipped 1.");
+    expect(section).toHaveTextContent("Where does AI feel most like a collaborator?");
+    expect(section).toHaveTextContent("When I'm debugging.");
+    expect(section).toHaveTextContent("Do you check the answers it gives you?");
+    expect(section).toHaveTextContent("Skipped");
+});
+
+/**
+ * Tests that the conversation section is left out when there were no questions to summarize.
+ */
+test("Leaves out the reflection conversation when there are no questions", async () => {
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+    />);
+
+    await screen.findByRole("region", {name: "AI usage summary"});
+    expect(screen.queryByRole("region", {name: "Your reflection conversation"})).not.toBeInTheDocument();
 });

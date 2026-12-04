@@ -53,6 +53,26 @@
   padding: 0.75rem 1rem;
 }
 
+.reflection-summary-exchanges {
+  list-style: none;
+  padding-left: 0;
+}
+
+.reflection-summary-exchanges li {
+  border-left: 2px solid var(--summary-rule);
+  padding-left: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.reflection-summary-exchanges p {
+  margin: 0.25rem 0 0;
+}
+
+.reflection-summary-skipped {
+  color: var(--summary-muted);
+  font-style: italic;
+}
+
 .reflection-summary-curious {
   margin-top: 2rem;
   background: var(--summary-callout);

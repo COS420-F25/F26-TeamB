@@ -16,6 +16,7 @@ import {
 import 'mdb-react-ui-kit/dist/css/mdb.min.css';
 import type { ConversationLog, ReflectionSummary } from '../../WeFlectComponents';
 import { pct, round } from './ReflectionSummary';
+import { ReflectionController } from './ReflectionController';
 import type { ReflectionTurn } from './ReflectionController';
 
 interface ReflectionSummaryProps {
@@ -32,7 +33,9 @@ function plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
-export function ReflectionSummaryView({ aiLogs, generateSummary, screenSetter, setAILogs }: ReflectionSummaryProps) {
+export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary, screenSetter, setAILogs }: ReflectionSummaryProps) {
+    const conversation = new ReflectionController().summarizeConversation(reflectionTurns);
+    const questionCount = conversation.exchanges.length;
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [summary, setSummary] = useState<ReflectionSummary | null>(null);
@@ -113,6 +116,7 @@ export function ReflectionSummaryView({ aiLogs, generateSummary, screenSetter, s
 
                     <h3>Ownership and work split</h3>
                     <p>The overall signal reads as <strong>“{summary.ownership.label}.”</strong> This isn't a grade.</p>
+                    {summary.hasCollaborationSignal && <p>Group work mentioned.</p>}
 
                     <h3>How you prompt and interact</h3>
                     <ul>
@@ -123,13 +127,24 @@ export function ReflectionSummaryView({ aiLogs, generateSummary, screenSetter, s
                         <li>You asked for an explanation in {pct(summary.interaction.explanationSeekingRate)}.</li>
                     </ul>
 
-                    {summary.hasCollaborationSignal && (
-                        <>
-                            <h3>Collaboration</h3>
-                            <ul>
-                                <li>Group work mentioned</li>
+                    {questionCount > 0 && (
+                        <section aria-label="Your reflection conversation">
+                            <h3>Your reflection conversation</h3>
+                            <p>
+                                You answered <strong>{conversation.answeredCount} of {plural(questionCount, 'question')}</strong>
+                                {conversation.skippedCount > 0 && ` and skipped ${conversation.skippedCount}`}.
+                            </p>
+                            <ul className="reflection-summary-exchanges">
+                                {conversation.exchanges.map((e, i) => (
+                                    <li key={i}>
+                                        <strong>{e.question}</strong>
+                                        <p className={e.reply === null ? 'reflection-summary-skipped' : undefined}>
+                                            {e.reply ?? 'Skipped'}
+                                        </p>
+                                    </li>
+                                ))}
                             </ul>
-                        </>
+                        </section>
                     )}
 
                     <MDBCard className="reflection-summary-card reflection-summary-curious">
