@@ -17,6 +17,8 @@ import { applyDecisions, RedactionDecisions } from "../logic/findings";
 import { redactConversations } from "../logic/redaction";
 import { summarize } from "../../screens/ReflectionSummary/Summarize";
 import { ReflectionController } from "../../screens/ReflectionSummary/ReflectionController";
+import type { ReflectionTurn } from "../../screens/ReflectionSummary/ReflectionController";
+import type { ChatTurnData } from "./hooks/useReflectionChat";
 import { ReflectionSummaryView } from "../../screens/ReflectionSummary/ReflectionSummaryView";
 import type { ReflectionServer } from "../server/types";
 import { defaultDecisions } from "./lib/decisions";
@@ -74,6 +76,13 @@ export function WeflectFlow({
   // `log`), and whether the student has asked for it.
   const [redactedLog, setRedactedLog] = useState<ConversationLog | null>(null);
   const [summaryShown, setSummaryShown] = useState(false);
+  const [reflectionTurns, setReflectionTurns] = useState<ReflectionTurn[]>([]);
+
+  // The chat's turns, in the summary's own shape (agent text is the raw Markdown).
+  const requestSummary = (turns: ChatTurnData[]) => {
+    setReflectionTurns(turns.map((t) => (t.role === "you" ? { role: "you", text: t.text } : { role: "weflect", text: t.raw })));
+    setSummaryShown(true);
+  };
 
   const go = (next: FlowScreen) => {
     setScreen(next);
@@ -140,12 +149,13 @@ export function WeflectFlow({
         onBack={() => go("profile")}
       />
       <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage}
-        onRequestSummary={() => setSummaryShown(true)} summaryShown={summaryShown} />
+        onRequestSummary={requestSummary} summaryShown={summaryShown} />
       {/* KAIte reflection summary, under the chat. Moves to App/ReflectionScreen after PR #332;
           screenSetter and setAILogs are placeholders until then. */}
       {screen === "chat" && summaryShown && redactedLog && (
         <ReflectionSummaryView
           aiLogs={redactedLog}
+          reflectionTurns={reflectionTurns}
           generateSummary={async (logs) => new ReflectionController().generateSummary(logs)}
           screenSetter={() => {}}
           setAILogs={() => {}}

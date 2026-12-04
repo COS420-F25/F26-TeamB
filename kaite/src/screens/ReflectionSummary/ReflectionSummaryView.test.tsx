@@ -10,7 +10,7 @@ import { validLog } from "../../testData/validLog";
  */
 test("Sends the logs to generateSummary when the view opens", async () => {
     const generateSummary = jest.fn().mockResolvedValue(summarize(validLog));
-    render(<ReflectionSummaryView aiLogs={validLog}
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={generateSummary} screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
 
@@ -24,7 +24,7 @@ test("Sends the logs to generateSummary when the view opens", async () => {
  */
 test("Displays the summary when the view opens", async () => {
     const summary = summarize(validLog);
-    render(<ReflectionSummaryView aiLogs={validLog}
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue(summary)} screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
 
@@ -37,7 +37,7 @@ test("Displays the summary when the view opens", async () => {
  * Tests that the view has no button of its own: the chat's button already generated it.
  */
 test("Has no Generate summary button of its own", async () => {
-    render(<ReflectionSummaryView aiLogs={validLog}
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
 
@@ -49,7 +49,7 @@ test("Has no Generate summary button of its own", async () => {
  * Tests that a loading message is shown while the summary is generating (isLoading).
  */
 test("Shows a loading message while the summary generates", async () => {
-    render(<ReflectionSummaryView aiLogs={validLog}
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn(() => new Promise<never>(() => {}))} screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
 
@@ -60,7 +60,7 @@ test("Shows a loading message while the summary generates", async () => {
  * Tests that the error state is shown if the summary fails to generate.
  */
 test("Shows an error message when the summary fails to generate", async () => {
-    render(<ReflectionSummaryView aiLogs={validLog}
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockRejectedValue(new Error("fail"))} screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
 
@@ -72,7 +72,7 @@ test("Shows an error message when the summary fails to generate", async () => {
  */
 test("Shows Collaboration only when group work is mentioned", async () => {
     const summary = summarize(validLog);
-    const { unmount } = render(<ReflectionSummaryView aiLogs={validLog}
+    const { unmount } = render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue({ ...summary, hasCollaborationSignal: false })}
         screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);
@@ -80,7 +80,7 @@ test("Shows Collaboration only when group work is mentioned", async () => {
     expect(screen.queryByText("Group work mentioned")).not.toBeInTheDocument();
     unmount();
 
-    render(<ReflectionSummaryView aiLogs={validLog}
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue({ ...summary, hasCollaborationSignal: true })}
         screenSetter={jest.fn()} setAILogs={jest.fn()}
     />);

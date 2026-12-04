@@ -8,6 +8,7 @@ import { Composer } from "../components/chat/Composer";
 import { Screen } from "../components/Screen";
 import type { SendMessage } from "../../server/types";
 import { useReflectionChat } from "../hooks/useReflectionChat";
+import type { ChatTurnData } from "../hooks/useReflectionChat";
 
 export interface ReflectionChatProps {
   /** The server session to talk to. While null the chat is idle. */
@@ -15,8 +16,8 @@ export interface ReflectionChatProps {
   /** Sends one student message and streams the reply; see KAIte/server/types.ts. */
   sendMessage: SendMessage;
   active?: boolean;
-  /** Tells the parent component when the user wants to end the reflection conversation. */
-  onRequestSummary: () => void;
+  /** Tells the parent the conversation is over, passing its turns for the summary. */
+  onRequestSummary: (turns: ChatTurnData[]) => void;
   /** True once the summary is shown; the Generate summary button then disappears. */
   summaryShown?: boolean;
 }
@@ -35,7 +36,7 @@ export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummar
         {!summaryShown && (
           <button type="button" className="btn primary"
             disabled={chat.busy || !sessionId || !hasReplied}
-            onClick={onRequestSummary}>Generate summary</button>
+            onClick={() => onRequestSummary(chat.turns)}>Generate summary</button>
         )}
       </div>
     </Screen>

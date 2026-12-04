@@ -50,6 +50,9 @@ test("Summary button requests the summary after the student has replied", async 
     fireEvent.click(summaryButton());
 
     expect(onRequestSummary).toHaveBeenCalledTimes(1);
+    // The conversation is passed out for the summary, including the student's reply.
+    expect(onRequestSummary.mock.calls[0][0]).toContainEqual(
+        expect.objectContaining({ role: "you", text: "Mostly debugging." }));
 });
 
 /**

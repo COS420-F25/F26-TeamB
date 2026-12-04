@@ -16,10 +16,13 @@ import {
 import 'mdb-react-ui-kit/dist/css/mdb.min.css';
 import type { ConversationLog, ReflectionSummary } from '../../WeFlectComponents';
 import { pct, round } from './ReflectionSummary';
+import type { ReflectionTurn } from './ReflectionController';
 
 interface ReflectionSummaryProps {
     /** The redacted logs; never the raw upload. */
     aiLogs: ConversationLog;
+    /** The reflection conversation that came before the summary. */
+    reflectionTurns: ReflectionTurn[];
     generateSummary: (logs: ConversationLog) => Promise<ReflectionSummary>;
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
     setAILogs: React.Dispatch<React.SetStateAction<ConversationLog>>;
