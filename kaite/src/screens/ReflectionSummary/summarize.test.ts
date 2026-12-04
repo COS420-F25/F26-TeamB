@@ -1,5 +1,6 @@
-import { summarize } from "./index";
-import { Conversation, ConversationLog } from "../types";
+import { summarize } from "./Summarize";
+import type { ConversationLog } from '../../WeFlectComponents';
+import { validLog } from "../../testData/validLog";
 
 /**
  * Tests summarize function for an empty conversation log.
@@ -16,23 +17,6 @@ test("Returns zero conversations for an empty log", () => {
     expect(result.purposes).toEqual([]);
 });
 
-/**
- * Mock conversation for testing without importing files. 
- * Duplicate of WeflectFlow.test.tsx's mock for testing the summary generation. 
- */
-const validLog: ConversationLog = { source: "unknown", conversations: [{
-    id: "test-1",
-    title: "Learning TypeScript?",
-    turns: [
-        {role: "user", text: "Can you explain TypeScript?"},
-        {role: "assistant", text: "TypeScript adds types to JavaScript."}
-        ],
-    metadata: { 
-        userPromptCount: 1,
-        turnCount: 2, 
-        multiTurn: false,
-        avgUserPromptLength: 27},
-}]};
 
 /**
  * Tests that summarizing/using a mock conversation (above) will produce an 
