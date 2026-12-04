@@ -32,14 +32,17 @@ export function renderSummary(s: ReflectionSummary): string {
   lines.push("## The student's AI-use profile (derived from their own logs)");
   lines.push("");
   lines.push(
-    "Everything below was computed from the student's submitted AI logs by a "
+    "Everything below was computed from the student's submitted AI logs by a " +
+      "keyword-based classifier. Figures are approximate: treat them as " +
+      "observations to check with the student, not facts."
   );
+  lines.push("");
 
 // Intensity
   lines.push("### Usage intensity");
   lines.push(`- Conversations: ${i.conversationCount}`);
   lines.push(`- Total prompts: ${i.userPromptCount}`);
-  lines.push(`- Average promptsn: ${round(i.avgPromptsPerConversation)}`);
+  lines.push(`- Average prompts per conversation: ${round(i.avgPromptsPerConversation)}`);
   lines.push(`- Single-prompt: ${pct(i.singleTurnRatio)}`);
   lines.push(`- Multi-turn: ${pct(i.multiTurnRatio)}`);
   
