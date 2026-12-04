@@ -1,4 +1,4 @@
-// src/screens/reflctionsummary/reflection.ts
+// src/screens/ReflectionSummary/ReflectionSummary.ts
 //
 // Renders a (redacted, derived) ReflectionSummary into a readable evidence
 // block for the agent's system prompt. The agent cites THIS, not raw logs —

@@ -1,6 +1,7 @@
-// src/screens/reflctionsummary/summarize.ts
-// Derives an AI usage summary from the user's conversation logs. Runs client-side to protect redacted user AI logs.
-// Keyword-based classifications are estimated rather than collapseTextChangeRangesAcrossMultipleVersions.
+// src/screens/ReflectionSummary/Summarize.ts
+// Derives an AI usage summary from the user's REDACTED conversation logs, never
+// the raw upload. Runs client-side so the logs stay in the browser.
+// Keyword-based classifications are estimates, not exact.
 import {
   Conversation,
   ConversationLog,
