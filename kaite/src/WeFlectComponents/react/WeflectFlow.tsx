@@ -16,6 +16,8 @@ import type { ConversationLog, RedactionResult, ReflectionSummary } from "../log
 import { applyDecisions, RedactionDecisions } from "../logic/findings";
 import { redactConversations } from "../logic/redaction";
 import { summarize } from "../../screens/ReflectionSummary/Summarize";
+import { ReflectionController } from "../../screens/ReflectionSummary/ReflectionController";
+import { ReflectionSummaryView } from "../../screens/ReflectionSummary/ReflectionSummaryView";
 import type { ReflectionServer } from "../server/types";
 import { defaultDecisions } from "./lib/decisions";
 import { FramingScreen } from "./screens/FramingScreen";
@@ -68,6 +70,10 @@ export function WeflectFlow({
   const [reviewRun, setReviewRun] = useState(0);
   const [starting, setStarting] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  // KAIte reflection summary: the redacted log it is built from (never the raw
+  // `log`), and whether the student has asked for it.
+  const [redactedLog, setRedactedLog] = useState<ConversationLog | null>(null);
+  const [summaryShown, setSummaryShown] = useState(false);
 
   const go = (next: FlowScreen) => {
     setScreen(next);
@@ -90,7 +96,9 @@ export function WeflectFlow({
   const toProfile = () => {
     if (!log || !redaction) return;
     const decided = applyDecisions(log, redaction, decisions);
-    setSummary(summarize({ source: log.source, conversations: decided.conversations }));
+    const redacted: ConversationLog = { source: log.source, conversations: decided.conversations };
+    setRedactedLog(redacted);
+    setSummary(summarize(redacted));
     go("profile");
   };
 
@@ -131,10 +139,18 @@ export function WeflectFlow({
         onStart={(framing) => void startReflection(framing)}
         onBack={() => go("profile")}
       />
-      <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage} 
-      onRequestSummary={() => {
-        // Conversation summary will generate here.
-      }}/>
+      <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage}
+        onRequestSummary={() => setSummaryShown(true)} summaryShown={summaryShown} />
+      {/* KAIte reflection summary, under the chat. Moves to App/ReflectionScreen after PR #332;
+          screenSetter and setAILogs are placeholders until then. */}
+      {screen === "chat" && summaryShown && redactedLog && (
+        <ReflectionSummaryView
+          aiLogs={redactedLog}
+          generateSummary={async (logs) => new ReflectionController().generateSummary(logs)}
+          screenSetter={() => {}}
+          setAILogs={() => {}}
+        />
+      )}
     </>
   );
 }
