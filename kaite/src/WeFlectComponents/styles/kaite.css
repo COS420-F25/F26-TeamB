@@ -167,6 +167,12 @@
   background: transparent;
 }
 
+.kaite .btn.pill {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 10px;
+}
+
 .kaite a.btn {
   display: inline-block;
   text-decoration: none;
@@ -813,9 +819,10 @@
 }
 
 .kaite .framing-rows {
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   max-width: 640px;
 }
 
@@ -853,6 +860,18 @@
   flex: 1;
   position: relative;
   cursor: pointer;
+}
+
+.kaite .likert-example {
+  flex: 1;
+  position: relative;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  color: var(--margin-ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
 }
 
 .kaite .likert-opt input {
@@ -930,6 +949,17 @@
   font: inherit;
   font-size: 14px;
   resize: vertical;
+}
+
+.kaite .timer-custom {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  max-width: 640px;
+}
+
+.kaite .timer-sub-custom {
+  max-width: 640px;
 }
 
 .kaite .leaf {
@@ -1116,6 +1146,26 @@
   font-style: italic;
   color: var(--margin-ink);
 }
+
+.kaite .goal{
+  background: var(--you-fill);
+  border-color: var(--you-soft);
+  color: var(--you);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
+.kaite .suggested-goal{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+
 
 @media (max-width: 880px) {
   .kaite .grid2 {
