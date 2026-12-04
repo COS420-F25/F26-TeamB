@@ -1,4 +1,5 @@
 import { ReflectionController } from "./ReflectionController";
+import type { ReflectionTurn } from "./ReflectionController";
 import { summarize } from "./Summarize";
 import type { ConversationLog } from "../../WeFlectComponents";
 import { validLog } from "../../testData/validLog";
@@ -60,4 +61,66 @@ test("Returns the same summary as the Summarizer", () => {
     const result = new ReflectionController().generateSummary(validLog);
 
     expect(result).toEqual(summarize(validLog));
+});
+
+// ---------------------------------------------------------------------------
+// Reflection conversation summary
+// ---------------------------------------------------------------------------
+
+/**
+ * Mock reflection conversation: an opening summary (no question), one answered
+ * question, one skipped question, and a final question left unanswered.
+ */
+const reflectionTurns: ReflectionTurn[] = [
+    { role: "weflect", text: "## Your AI-use reflection\nHere is your usage profile." },
+    { role: "weflect", text: "Coding dominates your logs. **Where does AI feel most like a collaborator?**" },
+    { role: "you", text: "When I'm debugging." },
+    { role: "weflect", text: "Thanks. Do you check the answers it gives you?" },
+    { role: "weflect", text: "Let's move on. What would you do differently next time?" },
+];
+
+/**
+ * Tests that each question is paired with the student's reply.
+ */
+test("Pairs a question with the student's reply", () => {
+    const result = new ReflectionController().summarizeConversation(reflectionTurns);
+
+    expect(result.exchanges[0]).toEqual({ question: "Where does AI feel most like a collaborator?", reply: "When I'm debugging." });
+});
+
+/**
+ * Tests that a question followed by another agent message counts as skipped.
+ */
+test("Marks a question with no reply as skipped", () => {
+    const result = new ReflectionController().summarizeConversation(reflectionTurns);
+
+    expect(result.exchanges[1]).toEqual({ question: "Do you check the answers it gives you?", reply: null });
+});
+
+/**
+ * Tests that the opening summary (no question) and the last unanswered question are left out.
+ */
+test("Leaves out the opening summary and the last unanswered question", () => {
+    const result = new ReflectionController().summarizeConversation(reflectionTurns);
+
+    expect(result.exchanges).toHaveLength(2);
+});
+
+/**
+ * Tests the answered and skipped counts.
+ */
+test("Counts answered and skipped questions", () => {
+    const result = new ReflectionController().summarizeConversation(reflectionTurns);
+
+    expect(result.answeredCount).toBe(1);
+    expect(result.skippedCount).toBe(1);
+});
+
+/**
+ * Tests that an empty conversation gives an empty summary.
+ */
+test("Returns an empty conversation summary when there are no turns", () => {
+    const result = new ReflectionController().summarizeConversation([]);
+
+    expect(result).toEqual({ answeredCount: 0, skippedCount: 0, exchanges: [] });
 });
