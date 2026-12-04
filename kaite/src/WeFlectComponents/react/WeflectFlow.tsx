@@ -41,6 +41,13 @@ export interface WeflectFlowProps {
   exportGuideHref?: string;
   /** Called when the session cannot be created. Defaults to an alert. */
   onStartError?: (error: unknown) => void;
+  /**
+   * A log the host already imported. When set, the flow starts at the
+   * redaction review and the import screen is not rendered.
+   */
+  initialLog?: ConversationLog | null;
+  /** Called by Back on the first screen when the flow was started with initialLog. */
+  onExit?: () => void;
 }
 
 const alertStartError = (): void => {
@@ -55,14 +62,21 @@ export function WeflectFlow({
   logConversation = true,
   exportGuideHref,
   onStartError = alertStartError,
+  initialLog = null,
+  onExit,
 }: WeflectFlowProps) {
-  const [screen, setScreen] = useState<FlowScreen>("import");
+  // Read once: the proposal for a log handed in by the host. Later changes to
+  // the prop are ignored; remount the flow (a new key) to start over.
+  const [seed] = useState(() => (initialLog ? { log: initialLog, proposal: redactConversations(initialLog) } : null));
+  const [screen, setScreen] = useState<FlowScreen>(seed ? "redact" : "import");
   // The three artifacts of the pipeline, each produced by the screen before it.
   // `redaction` stays the undecided proposal so going Back keeps the ticks editable.
-  const [log, setLog] = useState<ConversationLog | null>(null);
-  const [redaction, setRedaction] = useState<RedactionResult | null>(null);
+  const [log, setLog] = useState<ConversationLog | null>(seed ? seed.log : null);
+  const [redaction, setRedaction] = useState<RedactionResult | null>(seed ? seed.proposal : null);
   const [summary, setSummary] = useState<ReflectionSummary | null>(null);
-  const [decisions, setDecisions] = useState<RedactionDecisions>(NO_DECISIONS);
+  const [decisions, setDecisions] = useState<RedactionDecisions>(() =>
+    seed ? defaultDecisions(seed.proposal) : NO_DECISIONS,
+  );
   // Bumped on every new proposal so the review screen starts fresh (sort
   // order, open panels).
   const [reviewRun, setReviewRun] = useState(0);
@@ -109,7 +123,7 @@ export function WeflectFlow({
 
   return (
     <>
-      <ImportScreen active={screen === "import"} onContinue={toReview} exportGuideHref={exportGuideHref} />
+      {!seed && <ImportScreen active={screen === "import"} onContinue={toReview} exportGuideHref={exportGuideHref} />}
       <RedactionReview
         key={reviewRun}
         active={screen === "redact"}
@@ -117,7 +131,7 @@ export function WeflectFlow({
         decisions={decisions}
         onDecisionsChange={setDecisions}
         onContinue={toProfile}
-        onBack={() => go("import")}
+        onBack={seed ? () => onExit?.() : () => go("import")}
       />
       <ProfileDashboard
         active={screen === "profile"}

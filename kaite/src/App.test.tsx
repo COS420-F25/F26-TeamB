@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from '@jest/globals';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import { LOCAL_USERS_KEY } from './screens/Login/LoginScreen';
@@ -47,45 +47,127 @@ test('shows the main dashboard after successful login', async () => {
   expect(screen.getByText(/login successful/i)).toBeTruthy();
 });
 
-test('stores a valid JSON conversation log locally', async () => {
-  const user = userEvent.setup({ applyAccept: false });
-  render(<App />);
-  await login(user);
-  await userEvent.click(await screen.findByRole('button', { name: /reflection conversation/i }));
+const claudeExport = JSON.stringify([
+  {
+    uuid: 'conversation-1',
+    name: 'Loops in TypeScript',
+    chat_messages: [
+      { sender: 'human', text: 'How do I write a for loop in TypeScript?' },
+      { sender: 'assistant', text: 'Use for (let i = 0; i < n; i++) { ... }.' },
+    ],
+  },
+]);
 
-  const content = JSON.stringify({ messages: [{ text: 'Hello' }] });
-  const file = new File([content], 'conversationlog.json', { type: 'application/json' });
-  await userEvent.upload(screen.getByLabelText(/choose file/i), file);
-
-  expect(await screen.findByText('conversationlog.json')).toBeTruthy();
-  expect(JSON.parse(window.localStorage.getItem('kaite-uploaded-conversations') || '[]')).toEqual([
-    { name: 'conversationlog.json', content, size: file.size },
-  ]);
-});
-
-test('rejects unsupported file types without storing them', async () => {
-  const user = userEvent.setup({ applyAccept: false });
+async function openUploadScreen(user: ReturnType<typeof userEvent.setup>): Promise<void> {
   render(<App />);
   await login(user);
   await user.click(await screen.findByRole('button', { name: /reflection conversation/i }));
+}
 
-  const file = new File(['image'], 'photo.png', { type: 'image/png' });
-  await user.upload(screen.getByLabelText(/choose file/i), file);
+function continueButton(): HTMLButtonElement {
+  return screen.getByRole('button', { name: /continue to review/i }) as HTMLButtonElement;
+}
 
-  expect(await screen.findByText(/unsupported file type/i)).toBeTruthy();
-  expect(screen.queryByText('photo.png')).toBeNull();
+test('disables continue until a conversation is imported', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  expect(continueButton().disabled).toBe(true);
+});
+
+test('lists an imported log with its format and conversation count', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  const file = new File([claudeExport], 'conversations.json', { type: 'application/json' });
+  await user.upload(screen.getByLabelText(/choose files/i), file);
+
+  expect(await screen.findByText('conversations.json')).toBeTruthy();
+  expect(screen.getByText('claude-ai · 1 conv')).toBeTruthy();
+  expect(screen.getByText(/parsed 1 conversation from 1 file/i)).toBeTruthy();
+  expect(continueButton().disabled).toBe(false);
+  // Files are held in memory only.
   expect(window.localStorage.getItem('kaite-uploaded-conversations')).toBeNull();
 });
 
-test('rejects malformed JSON files', async () => {
+test('replaces a file that is added twice instead of duplicating it', async () => {
   const user = userEvent.setup({ applyAccept: false });
-  render(<App />);
-  await login(user);
-  await userEvent.click(await screen.findByRole('button', { name: /reflection conversation/i }));
+  await openUploadScreen(user);
 
-  const file = new File(['not json'], 'conversation.json', { type: 'application/json' });
-  await userEvent.upload(screen.getByLabelText(/choose file/i), file);
+  const input = screen.getByLabelText(/choose files/i);
+  await user.upload(input, new File([claudeExport], 'conversations.json', { type: 'application/json' }));
+  await screen.findByText('conversations.json');
+  await user.upload(input, new File([claudeExport], 'conversations.json', { type: 'application/json' }));
 
-  expect(await screen.findByText(/not valid json/i)).toBeTruthy();
-  expect(window.localStorage.getItem('kaite-uploaded-conversations')).toBeNull();
+  expect(await screen.findByText(/parsed 1 conversation from 1 file/i)).toBeTruthy();
+  expect(screen.getAllByText('conversations.json')).toHaveLength(1);
+});
+
+test('clears the imported files', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  await user.upload(
+    screen.getByLabelText(/choose files/i),
+    new File([claudeExport], 'conversations.json', { type: 'application/json' }),
+  );
+  await screen.findByText('conversations.json');
+  await user.click(screen.getByRole('button', { name: /clear all/i }));
+
+  expect(screen.queryByText('conversations.json')).toBeNull();
+  expect(continueButton().disabled).toBe(true);
+});
+
+test('rejects unsupported file types without listing them', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  const file = new File(['image'], 'photo.png', { type: 'image/png' });
+  await user.upload(screen.getByLabelText(/choose files/i), file);
+
+  expect(await screen.findByText(/no supported files found/i)).toBeTruthy();
+  expect(screen.queryByText('photo.png')).toBeNull();
+  expect(continueButton().disabled).toBe(true);
+});
+
+test('marks a JSON file that is not a conversation export as skipped', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  const content = JSON.stringify({ messages: [{ text: 'Hello' }] });
+  const file = new File([content], 'conversationlog.json', { type: 'application/json' });
+  await user.upload(screen.getByLabelText(/choose files/i), file);
+
+  expect(await screen.findByText(/skipped · not a conversation file/i)).toBeTruthy();
+  expect(screen.getByText(/no conversations could be parsed/i)).toBeTruthy();
+  expect(continueButton().disabled).toBe(true);
+});
+
+test('continues from the upload screen to the redaction review', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  const file = new File([claudeExport], 'conversations.json', { type: 'application/json' });
+  await user.upload(screen.getByLabelText(/choose files/i), file);
+  await screen.findByText('conversations.json');
+  await user.click(continueButton());
+
+  expect(await screen.findByRole('heading', { name: /what stays private/i })).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: /import your ai chats/i })).toBeNull();
+});
+
+test('keeps the imported files when coming back from the redaction review', async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  await openUploadScreen(user);
+
+  const file = new File([claudeExport], 'conversations.json', { type: 'application/json' });
+  await user.upload(screen.getByLabelText(/choose files/i), file);
+  await screen.findByText('conversations.json');
+  await user.click(continueButton());
+  await screen.findByRole('heading', { name: /what stays private/i });
+  const review = document.getElementById('s-redact') as HTMLElement;
+  await user.click(within(review).getByRole('button', { name: /^back$/i }));
+
+  expect(await screen.findByText('conversations.json')).toBeTruthy();
+  expect(continueButton().disabled).toBe(false);
 });

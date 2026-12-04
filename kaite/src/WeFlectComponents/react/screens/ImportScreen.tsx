@@ -29,7 +29,7 @@ export function ImportScreen({ onContinue, onBack, exportGuideHref, active }: Im
       <h1>Import your AI chats</h1>
       <p className="standfirst">
         Add export files — or a whole folder of them — from ChatGPT, Claude, Claude Code, or Gemini (JSON, JSONL, or
-        pasted text). WeFlect is built to look across many conversations over an extended period, so importing a folder
+        pasted text). KAIte is built to look across many conversations over an extended period, so importing a folder
         of logs gives the richest picture. Files are read on your device; nothing uploads to a server.
       </p>
 
