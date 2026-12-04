@@ -1,0 +1,48 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { ReflectionChat } from "./ReflectionChat";
+import type { SendMessage } from "../../server/types";
+
+/**
+ * Mock server: every message gets a short, finished reply.
+ */
+const makeServer = (): SendMessage => jest.fn(async (_sessionId, _text, onEvent) => {
+    onEvent({ type: "delta", text: "What did you use AI for this week?" });
+    onEvent({ type: "turn_end" });
+});
+
+const summaryButton = () => screen.getByRole("button", { name: "Get detailed AI usage summary" });
+
+// ---------------------------------------------------------------------------
+// TDD tests: written before the behavior they describe.
+// ---------------------------------------------------------------------------
+
+/**
+ * TDD: the summary comes after a reflection conversation, so the button stays
+ * disabled until the student has answered at least once.
+ */
+test("Summary button is disabled until the student has replied", async () => {
+    render(<ReflectionChat sessionId="session-1" sendMessage={makeServer()} active onRequestSummary={jest.fn()} />);
+
+    // Wait for the opening message from the agent to finish.
+    await screen.findByText("What did you use AI for this week?");
+
+    expect(summaryButton()).toBeDisabled();
+});
+
+/**
+ * TDD: once the student has replied, the button asks for the summary.
+ */
+test("Summary button requests the summary after the student has replied", async () => {
+    const onRequestSummary = jest.fn();
+    render(<ReflectionChat sessionId="session-1" sendMessage={makeServer()} active onRequestSummary={onRequestSummary} />);
+    await screen.findByText("What did you use AI for this week?");
+
+    fireEvent.change(screen.getByLabelText("Your turn"), { target: { value: "Mostly debugging." } });
+    fireEvent.click(screen.getByRole("button", { name: "Add and continue" }));
+    await waitFor(() => expect(summaryButton()).toBeEnabled());
+
+    fireEvent.click(summaryButton());
+
+    expect(onRequestSummary).toHaveBeenCalledTimes(1);
+});
