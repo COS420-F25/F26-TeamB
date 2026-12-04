@@ -50,6 +50,17 @@ npm install
 npm run start
 ```
 
+### Running the Tests:
+Run these from the `kaite` directory, after `npm install`:
+```bash
+npm test
+```
+This watches for changes and reruns the tests; press `q` to quit. To run the tests once and exit, the way CI does:
+```bash
+CI=true npm test -- --watch=false
+```
+Always run `npm install` and `npm test` inside `kaite`, not from the repository root.
+
 #### Local Authentication:
 Accounts created through the sign-up form are stored in the browser's local
 storage. This is suitable for local development only; a backend authentication
