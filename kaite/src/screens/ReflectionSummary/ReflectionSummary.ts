@@ -72,11 +72,11 @@ lines.push("### Domains");
   lines.push(`- ${s.ownership.label} (not a grade)`);
   lines.push("");
 
-  // Collaboration: only when the logs mention group work, so the agent can
-  // ask about shared ownership.
+  // Collaboration: only when the logs mention group work.
+  // TODO: decide whether the agent should also ask how the work was shared.
   if (s.hasCollaborationSignal) {
     lines.push("### Collaboration");
-    lines.push("- The logs mention group work; ask how the work was shared");
+    lines.push("- Group work mentioned");
     lines.push("");
   }
 
