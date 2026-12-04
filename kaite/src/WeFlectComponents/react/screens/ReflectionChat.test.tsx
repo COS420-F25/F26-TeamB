@@ -11,6 +11,11 @@ const makeServer = (): SendMessage => jest.fn(async (_sessionId, _text, onEvent)
     onEvent({ type: "turn_end" });
 });
 
+// jsdom has no window.scrollTo; ChatLog calls it when new turns arrive.
+beforeAll(() => {
+    window.scrollTo = jest.fn() as unknown as typeof window.scrollTo;
+});
+
 const summaryButton = () => screen.getByRole("button", { name: "Get detailed AI usage summary" });
 
 // ---------------------------------------------------------------------------

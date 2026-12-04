@@ -72,6 +72,14 @@ lines.push("### Domains");
   lines.push(`- ${s.ownership.label} (not a grade)`);
   lines.push("");
 
+  // Collaboration: only when the logs mention group work, so the agent can
+  // ask about shared ownership.
+  if (s.hasCollaborationSignal) {
+    lines.push("### Collaboration");
+    lines.push("- The logs mention group work; ask how the work was shared");
+    lines.push("");
+  }
+
 // Prompting behavior
   lines.push("### Prompting");
   lines.push(`- Average prompt length: ${Math.round(s.prompting.avgUserPromptLength)}`);

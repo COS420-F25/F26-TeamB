@@ -59,7 +59,7 @@ test("Clicking Generate summary sends the logs to generateSummary", async () => 
 
     expect(generateSummary).toHaveBeenCalledWith(validLog);
     // Wait for loading to finish so the state updates happen inside the test.
-    expect(await screen.findByRole("button", {name: "Generate summary"})).toBeEnabled();
+    await screen.findByRole("region", {name: "AI usage summary"});
 });
 
 /**

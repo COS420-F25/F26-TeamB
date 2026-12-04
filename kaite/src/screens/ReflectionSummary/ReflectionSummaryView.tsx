@@ -36,10 +36,25 @@ export function ReflectionSummaryView({ aiLogs, generateSummary, screenSetter, s
 
     return (
         <div>
-            <button onClick={handleGenerateSummary} disabled={!hasLogs || isLoading}>
-                {isLoading ? "Generating..." : "Generate summary"}
-            </button>
+            {/* One summary per reflection: the button goes away once it is shown. */}
+            {!summary && (
+                <button onClick={handleGenerateSummary} disabled={!hasLogs || isLoading}>
+                    {isLoading ? "Generating..." : "Generate summary"}
+                </button>
+            )}
             {error && <p>{error}</p>}
+            {summary && (
+                <section aria-label="AI usage summary">
+                    <h2>AI usage summary</h2>
+                    <ul>
+                        <li>Conversations: {summary.intensity.conversationCount}</li>
+                        <li>Prompts: {summary.intensity.userPromptCount}</li>
+                        <li>Ownership: {summary.ownership.label}</li>
+                        <li>Domains: {summary.domains.map((d) => d.label).join(", ")}</li>
+                        <li>Purposes: {summary.purposes.map((p) => p.label).join(", ")}</li>
+                    </ul>
+                </section>
+            )}
         </div>
     );
 }

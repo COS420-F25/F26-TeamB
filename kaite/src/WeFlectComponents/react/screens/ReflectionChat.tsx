@@ -21,6 +21,8 @@ export interface ReflectionChatProps {
 
 export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummary}: ReflectionChatProps) {
   const chat = useReflectionChat(sessionId, sendMessage);
+  // The summary comes after a conversation: the student must have replied at least once.
+  const hasReplied = chat.turns.some((t) => t.role === "you");
 
   return (
     // No .canvas here: .leaf gives a narrower reading column.
@@ -29,7 +31,7 @@ export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummar
         <ChatLog turns={chat.turns} />
         <Composer disabled={chat.busy} onSend={chat.send} onSkip={chat.skip} />
         <button type="button" className="btn primary" 
-          disabled={chat.busy || !sessionId} 
+          disabled={chat.busy || !sessionId || !hasReplied}
           onClick={onRequestSummary}>Get detailed AI usage summary</button>
       </div>
     </Screen>
