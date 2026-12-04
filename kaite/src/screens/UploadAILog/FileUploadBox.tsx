@@ -1,84 +1,31 @@
-import React, { DragEvent, useRef, useState } from 'react';
-
-export const LOCAL_CONVERSATIONS_KEY = 'kaite-uploaded-conversations';
-
-const SUPPORTED_EXTENSIONS = ['.json', '.jsonl', '.txt'];
-
-interface UploadedConversation {
-  name: string;
-  content: string;
-  size?: number;
-}
-
-function readUploadedConversations(): UploadedConversation[] {
-  try {
-    const stored: unknown = JSON.parse(window.localStorage.getItem(LOCAL_CONVERSATIONS_KEY) || '[]');
-    if (!Array.isArray(stored)) {
-      return [];
-    }
-    return stored.filter(
-      (conversation): conversation is UploadedConversation =>
-        typeof conversation?.name === 'string' && typeof conversation?.content === 'string'
-    );
-  } catch {
-    return [];
-  }
-}
-
-function readFileAsText(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-      } else {
-        reject(new Error('File contents could not be read as text.'));
-      }
-    };
-    reader.onerror = () => reject(new Error('File could not be read.'));
-    reader.readAsText(file);
-  });
-}
+import React, { ChangeEvent, DragEvent, useRef, useState } from 'react';
+import type { ImportedFiles } from '../../WeFlectComponents/react/hooks/useImportedFiles';
+import { gatherDropEntries, namedFile } from '../../WeFlectComponents/react/lib/dropFiles';
 
 export interface FileUploadBoxProps {
-  /** Called whenever a file succeeds or fails upload, for surfacing toast/status messages. */
-  onUploadMessage?: React.Dispatch<React.SetStateAction<string>>;
+  /**
+   * The files added so far and how to add more, from useImportedFiles. Owned by
+   * the caller so the list survives leaving the upload screen and coming back.
+   */
+  files: ImportedFiles;
 }
 
-function FileUploadBox({ onUploadMessage }: FileUploadBoxProps): React.JSX.Element {
+/**
+ * The three intake routes (file picker, folder picker, drag-and-drop) and the
+ * list of what was added. Files are read and parsed in the browser by
+ * useImportedFiles; nothing is stored or uploaded.
+ */
+function FileUploadBox({ files }: FileUploadBoxProps): React.JSX.Element {
   const [isOver, setIsOver] = useState(false);
-  const [files, setFiles] = useState<Array<{ name: string; size?: number }>>(
-    () => readUploadedConversations().map(({ name, size }) => ({ name, size })),
-  );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
 
-  const processFiles = async (selectedFiles: File[]): Promise<void> => {
-    for (const file of selectedFiles) {
-      if (!file.name.toLowerCase().endsWith('.json')) {
-        onUploadMessage?.(
-          `${file.name}: unsupported file type. Supported formats: .json, .jsonl, .txt`,
-        );
-        continue;
-      }
-
-      try {
-        const content = await readFileAsText(file);
-        JSON.parse(content); // check for valid JSON by trying to parse the file's raw text
-
-        const conversations = readUploadedConversations();
-        const uploadedConversation = { name: file.name, content, size: file.size };
-        window.localStorage.setItem(
-          LOCAL_CONVERSATIONS_KEY,
-          JSON.stringify([...conversations, uploadedConversation]),
-        );
-        setFiles((current) => [...current, { name: file.name, size: file.size }]);
-        onUploadMessage?.(`${file.name} uploaded successfully.`);
-      } catch {
-        onUploadMessage?.(`${file.name} is not valid JSON or could not be saved.`);
-      }
-    }
+  const handlePick = (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    void files.addFiles(Array.from(input.files ?? []).map(namedFile));
+    // Reset so picking the same files or folder again still fires a change event.
+    input.value = '';
   };
 
   const handleDragOver = (event: DragEvent<HTMLElement>) => {
@@ -94,7 +41,8 @@ function FileUploadBox({ onUploadMessage }: FileUploadBoxProps): React.JSX.Eleme
   const handleDrop = (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
     setIsOver(false);
-    void processFiles(Array.from(event.dataTransfer.files));
+    // gatherDropEntries captures the dropped entries synchronously and recurses into folders.
+    void gatherDropEntries(event.dataTransfer).then(files.addFiles);
   };
 
   return (
@@ -102,6 +50,7 @@ function FileUploadBox({ onUploadMessage }: FileUploadBoxProps): React.JSX.Eleme
       className={`upload-dropzone${isOver ? ' upload-dropzone-active' : ''}`}
       aria-label="File upload area"
       onDragOver={handleDragOver}
+      onDragEnter={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
@@ -129,19 +78,16 @@ function FileUploadBox({ onUploadMessage }: FileUploadBoxProps): React.JSX.Eleme
         </button>
       </div>
 
-      <span className="upload-supported-formats">Supports .json, .jsonl and .txt</span>
+      <span className="upload-supported-formats">Supports .json, .jsonl, .txt and .md</span>
 
       <input
         ref={fileInputRef}
         type="file"
         multiple
-        accept=".json,.jsonl,.txt"
+        accept=".json,.jsonl,.txt,.md"
         style={{ display: 'none' }}
         aria-label="Choose files"
-        onChange={(event) => {
-          void processFiles(Array.from(event.currentTarget.files ?? []));
-          event.currentTarget.value = '';
-        }}
+        onChange={handlePick}
       />
 
       {/* webkitdirectory/directory aren't in React's typings, so they're spread in untyped */}
@@ -152,28 +98,39 @@ function FileUploadBox({ onUploadMessage }: FileUploadBoxProps): React.JSX.Eleme
         style={{ display: 'none' }}
         aria-label="Choose a folder"
         {...{ webkitdirectory: '', directory: '' }}
-        onChange={(event) => {
-          void processFiles(Array.from(event.currentTarget.files ?? []));
-          event.currentTarget.value = '';
-        }}
+        onChange={handlePick}
       />
 
-      {files.length > 0 && (
+      {files.rows.length > 0 && (
         <div className="upload-file-list-wrapper">
-          <ul className="upload-file-list mb-0">
-            {files.map((file, index) => (
-              <li key={`${file.name}-${index}`}>
-                <span>{file.name}</span>
-                {typeof file.size === 'number' && (
-                  <span className="upload-file-size">{Math.ceil(file.size / 1024)} KB</span>
-                )}
+          <ul className="upload-file-list mb-0" aria-live="polite">
+            {files.rows.map((row) => (
+              <li key={row.path}>
+                <span>{row.path}</span>
+                <span className={`upload-file-format${row.count === 0 ? ' upload-file-format-empty' : ''}`}>
+                  {row.format === 'unknown' && row.count === 0
+                    ? 'skipped · not a conversation file'
+                    : `${row.format} · ${row.count} conv`}
+                </span>
               </li>
             ))}
           </ul>
         </div>
       )}
+
+      {files.hasFiles && (
+        <button type="button" className="upload-outline-button upload-clear-button" onClick={files.clear}>
+          Clear all
+        </button>
+      )}
+
+      {files.summary && (
+        <p className="upload-import-summary" role="status">
+          {files.summary}
+        </p>
+      )}
     </section>
   );
 }
 
-export default FileUploadBox
+export default FileUploadBox;

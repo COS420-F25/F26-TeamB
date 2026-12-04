@@ -1,0 +1,35 @@
+{
+  "name": "weflect",
+  "version": "0.1.0",
+  "description": "WeFlect — AI Use and Collaboration Reflection Agent (COS 498, University of Maine)",
+  "main": "dist/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "ts-node src/server.ts",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "reflection",
+    "ai-literacy",
+    "metacognition",
+    "anthropic",
+    "claude"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.89.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.6.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.0"
+  }
+}
