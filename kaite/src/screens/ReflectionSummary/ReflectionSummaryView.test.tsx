@@ -12,7 +12,7 @@ import type { ReflectionTurn } from "./ReflectionController";
 test("Sends the logs to generateSummary when the view opens", async () => {
     const generateSummary = jest.fn().mockResolvedValue(summarize(validLog));
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
-        generateSummary={generateSummary} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={generateSummary} screenSetter={jest.fn()}
     />);
 
     await screen.findByRole("region", {name: "AI usage summary"});
@@ -26,7 +26,7 @@ test("Sends the logs to generateSummary when the view opens", async () => {
 test("Displays the summary when the view opens", async () => {
     const summary = summarize(validLog);
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
-        generateSummary={jest.fn().mockResolvedValue(summary)} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={jest.fn().mockResolvedValue(summary)} screenSetter={jest.fn()}
     />);
 
     const region = await screen.findByRole("region", {name: "AI usage summary"});
@@ -39,7 +39,7 @@ test("Displays the summary when the view opens", async () => {
  */
 test("Has no Generate summary button of its own", async () => {
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
-        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()}
     />);
 
     await screen.findByRole("region", {name: "AI usage summary"});
@@ -51,7 +51,7 @@ test("Has no Generate summary button of its own", async () => {
  */
 test("Shows a loading message while the summary generates", async () => {
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
-        generateSummary={jest.fn(() => new Promise<never>(() => {}))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={jest.fn(() => new Promise<never>(() => {}))} screenSetter={jest.fn()}
     />);
 
     expect(await screen.findByText("Generating summary...")).toBeInTheDocument();
@@ -62,7 +62,7 @@ test("Shows a loading message while the summary generates", async () => {
  */
 test("Shows an error message when the summary fails to generate", async () => {
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
-        generateSummary={jest.fn().mockRejectedValue(new Error("fail"))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={jest.fn().mockRejectedValue(new Error("fail"))} screenSetter={jest.fn()}
     />);
 
     expect(await screen.findByText("Failed to generate summary")).toBeInTheDocument();
@@ -75,7 +75,7 @@ test("Mentions group work only when the logs show it", async () => {
     const summary = summarize(validLog);
     const { unmount } = render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue({ ...summary, hasCollaborationSignal: false })}
-        screenSetter={jest.fn()} setAILogs={jest.fn()}
+        screenSetter={jest.fn()}
     />);
     await screen.findByRole("region", {name: "AI usage summary"});
     expect(screen.queryByText("Group work mentioned.")).not.toBeInTheDocument();
@@ -83,7 +83,7 @@ test("Mentions group work only when the logs show it", async () => {
 
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
         generateSummary={jest.fn().mockResolvedValue({ ...summary, hasCollaborationSignal: true })}
-        screenSetter={jest.fn()} setAILogs={jest.fn()}
+        screenSetter={jest.fn()}
     />);
     expect(await screen.findByText("Group work mentioned.")).toBeInTheDocument();
 });
@@ -104,7 +104,7 @@ const reflectionTurns: ReflectionTurn[] = [
  */
 test("Shows the reflection conversation with each question and reply", async () => {
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={reflectionTurns}
-        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()}
     />);
 
     const section = await screen.findByRole("region", {name: "Your reflection conversation"});
@@ -120,7 +120,7 @@ test("Shows the reflection conversation with each question and reply", async () 
  */
 test("Leaves out the reflection conversation when there are no questions", async () => {
     render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
-        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()} setAILogs={jest.fn()}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()}
     />);
 
     await screen.findByRole("region", {name: "AI usage summary"});

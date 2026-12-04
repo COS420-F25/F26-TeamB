@@ -16,10 +16,7 @@ import type { ConversationLog, RedactionResult, ReflectionSummary } from "../log
 import { applyDecisions, RedactionDecisions } from "../logic/findings";
 import { redactConversations } from "../logic/redaction";
 import { summarize } from "../../screens/ReflectionSummary/Summarize";
-import { ReflectionController } from "../../screens/ReflectionSummary/ReflectionController";
-import type { ReflectionTurn } from "../../screens/ReflectionSummary/ReflectionController";
 import type { ChatTurnData } from "./hooks/useReflectionChat";
-import { ReflectionSummaryView } from "../../screens/ReflectionSummary/ReflectionSummaryView";
 import type { ReflectionServer } from "../server/types";
 import { defaultDecisions } from "./lib/decisions";
 import { FramingScreen } from "./screens/FramingScreen";
@@ -52,6 +49,11 @@ export interface WeflectFlowProps {
   initialLog?: ConversationLog | null;
   /** Called by Back on the first screen when the flow was started with initialLog. */
   onExit?: () => void;
+  /**
+   * KAIte: called by "Generate summary" with the REDACTED log (never the raw
+   * one) and the chat's turns, so the host can show the summary.
+   */
+  onRequestSummary?: (redactedLog: ConversationLog, turns: ChatTurnData[]) => void;
 }
 
 const alertStartError = (): void => {
@@ -68,6 +70,7 @@ export function WeflectFlow({
   onStartError = alertStartError,
   initialLog = null,
   onExit,
+  onRequestSummary,
 }: WeflectFlowProps) {
   // Read once: the proposal for a log handed in by the host. Later changes to
   // the prop are ignored; remount the flow (a new key) to start over.
@@ -87,15 +90,14 @@ export function WeflectFlow({
   const [starting, setStarting] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   // KAIte reflection summary: the redacted log it is built from (never the raw
-  // `log`), and whether the student has asked for it.
+  // `log`), and whether the student has asked for it (hides the chat's button).
   const [redactedLog, setRedactedLog] = useState<ConversationLog | null>(null);
   const [summaryShown, setSummaryShown] = useState(false);
-  const [reflectionTurns, setReflectionTurns] = useState<ReflectionTurn[]>([]);
 
-  // The chat's turns, in the summary's own shape (agent text is the raw Markdown).
   const requestSummary = (turns: ChatTurnData[]) => {
-    setReflectionTurns(turns.map((t) => (t.role === "you" ? { role: "you", text: t.text } : { role: "weflect", text: t.raw })));
+    if (!redactedLog) return;
     setSummaryShown(true);
+    onRequestSummary?.(redactedLog, turns);
   };
 
   const go = (next: FlowScreen) => {
@@ -164,17 +166,6 @@ export function WeflectFlow({
       />
       <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage}
         onRequestSummary={requestSummary} summaryShown={summaryShown} />
-      {/* KAIte reflection summary, under the chat. Moves to App/ReflectionScreen after PR #332;
-          screenSetter and setAILogs are placeholders until then. */}
-      {screen === "chat" && summaryShown && redactedLog && (
-        <ReflectionSummaryView
-          aiLogs={redactedLog}
-          reflectionTurns={reflectionTurns}
-          generateSummary={async (logs) => new ReflectionController().generateSummary(logs)}
-          screenSetter={() => {}}
-          setAILogs={() => {}}
-        />
-      )}
     </>
   );
 }

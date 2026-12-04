@@ -26,14 +26,13 @@ interface ReflectionSummaryProps {
     reflectionTurns: ReflectionTurn[];
     generateSummary: (logs: ConversationLog) => Promise<ReflectionSummary>;
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
-    setAILogs: React.Dispatch<React.SetStateAction<ConversationLog>>;
 }
 
 function plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
-export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary, screenSetter, setAILogs }: ReflectionSummaryProps) {
+export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary, screenSetter }: ReflectionSummaryProps) {
     const conversation = new ReflectionController().summarizeConversation(reflectionTurns);
     const questionCount = conversation.exchanges.length;
     const [isLoading, setIsLoading] = useState<boolean>(false);
