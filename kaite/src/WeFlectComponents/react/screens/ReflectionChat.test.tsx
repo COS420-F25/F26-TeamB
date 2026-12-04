@@ -64,3 +64,14 @@ test("Summary button disappears once the summary is shown", async () => {
 
     expect(screen.queryByRole("button", { name: "Generate summary" })).not.toBeInTheDocument();
 });
+
+/**
+ * Once the summary is shown, the conversation is over: the student can't send or skip.
+ */
+test("Chat is locked once the summary is shown", async () => {
+    render(<ReflectionChat sessionId="session-1" sendMessage={makeServer()} active onRequestSummary={jest.fn()} summaryShown />);
+    await screen.findByText("What did you use AI for this week?");
+
+    expect(screen.getByRole("button", { name: "Add and continue" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Skip this one" })).toBeDisabled();
+});

@@ -18,7 +18,7 @@ export interface ReflectionChatProps {
   active?: boolean;
   /** Tells the parent the conversation is over, passing its turns for the summary. */
   onRequestSummary: (turns: ChatTurnData[]) => void;
-  /** True once the summary is shown; the Generate summary button then disappears. */
+  /** True once the summary is shown; the Generate summary button disappears and the chat locks. */
   summaryShown?: boolean;
 }
 
@@ -32,7 +32,8 @@ export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummar
     <Screen id="s-chat" active={active} canvas={false}>
       <div className="leaf">
         <ChatLog turns={chat.turns} />
-        <Composer disabled={chat.busy} onSend={chat.send} onSkip={chat.skip} />
+        {/* Once the summary is shown the conversation is over: the student can't keep chatting. */}
+        <Composer disabled={chat.busy || summaryShown} onSend={chat.send} onSkip={chat.skip} />
         {!summaryShown && (
           <button type="button" className="btn primary"
             disabled={chat.busy || !sessionId || !hasReplied}
