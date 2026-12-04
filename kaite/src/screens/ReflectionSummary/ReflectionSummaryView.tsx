@@ -4,7 +4,7 @@
 // from the REDACTED logs and generated as soon as the view opens, so the
 // student only clicks once ("Generate summary" in the chat).
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './ReflectionSummaryView.css';
 import {
     MDBBtn,
@@ -43,6 +43,7 @@ export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary
     const [error, setError] = useState<string | null>(null);
     const [summary, setSummary] = useState<ReflectionSummary | null>(null);
     const hasLogs = aiLogs.conversations.length > 0;
+    const summaryRef = useRef<HTMLElement>(null);
 
     async function handleGenerateSummary() {
         if (!hasLogs) {
@@ -62,6 +63,14 @@ export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary
         }
     }
 
+    // The summary appears below the chat, off-screen: scroll it into view so the
+    // student sees that "Generate summary" worked.
+    useEffect(() => {
+        if (summary) {
+            summaryRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        }
+    }, [summary]);
+
     // Generate once, when the view opens.
     useEffect(() => {
         void handleGenerateSummary();
@@ -73,7 +82,7 @@ export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary
             {isLoading && <p className="reflection-summary-status">Generating summary...</p>}
             {error && <p className="reflection-summary-status" role="alert">{error}</p>}
             {summary && (
-                <section aria-label="AI usage summary">
+                <section aria-label="AI usage summary" ref={summaryRef}>
                     <p className="reflection-summary-eyebrow">Your reflection</p>
                     <h2 className="reflection-summary-title">AI usage summary</h2>
                     <p>

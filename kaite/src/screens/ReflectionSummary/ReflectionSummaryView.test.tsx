@@ -140,3 +140,17 @@ test("Back to dashboard goes to the main dashboard", async () => {
 
     expect(screenSetter).toHaveBeenCalledWith(1);
 });
+
+/**
+ * Tests that the page scrolls to the summary once it appears (it starts below the chat, off-screen).
+ */
+test("Scrolls the summary into view once it appears", async () => {
+    const scrollIntoView = jest.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(<ReflectionSummaryView aiLogs={validLog} reflectionTurns={[]}
+        generateSummary={jest.fn().mockResolvedValue(summarize(validLog))} screenSetter={jest.fn()}
+    />);
+
+    await screen.findByRole("region", {name: "AI usage summary"});
+    expect(scrollIntoView).toHaveBeenCalled();
+});
