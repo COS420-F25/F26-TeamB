@@ -20,17 +20,29 @@ export interface ReflectionChatProps {
   /** Enables intentional errors during practice mode. */
   practiceMode?: boolean;
   errorFrequency?: number;
+  highlightErrors?: boolean;
 }
 
-export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummary, practiceMode = false, errorFrequency = 0.5}: ReflectionChatProps) {
+export function ReflectionChat({
+  sessionId,
+  sendMessage,
+  active,
+  onRequestSummary,
+  practiceMode = false,
+  errorFrequency = 0.5,
+  highlightErrors = false,
+}: ReflectionChatProps) {
   // Pass the practice mode setting to the reflection chat.
-  const chat = useReflectionChat(sessionId, sendMessage, practiceMode);
+  const chat = useReflectionChat(sessionId, sendMessage, practiceMode, errorFrequency);
 
   return (
     // No .canvas here: .leaf gives a narrower reading column.
     <Screen id="s-chat" active={active} canvas={false}>
       <div className="leaf">
-        <ChatLog turns={chat.turns} />
+        <ChatLog
+        turns={chat.turns}
+        highlightErrors={highlightErrors}
+        />
         <Composer disabled={chat.busy} onSend={chat.send} onSkip={chat.skip} />
         <button type="button" className="btn primary" 
           disabled={chat.busy || !sessionId} 

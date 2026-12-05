@@ -178,3 +178,8 @@
 .error-btn-secondary:hover {
   background: var(--error-bg);
 }
+
+.turn.weflect.injected-error {
+  outline: 2px solid #d97786;
+  border-radius: 8px;
+}

@@ -27,6 +27,8 @@ export async function suggestError(
       "Return only JSON with originalText, alteredText, " +
       "and explanation. The originalText must appear exactly " +
       "in the response. Avoid sensitive or harmful changes. " +
+      "Never modify evidence markers, citations, or metadata. " +
+      "Only modify the visible response text. " +
       "Return null if no suitable detail exists.",
     messages: [{ role: "user", content: text }],
   });
@@ -52,6 +54,21 @@ export async function suggestError(
       result.originalText === result.alteredText ||
       !text.includes(result.originalText)
     ) {
+      return undefined;
+    }
+    const startIndex = text.indexOf(result.originalText);
+    const endIndex = startIndex + result.originalText.length;
+
+    for (const marker of text.matchAll(/\[(?:EVIDENCE|PHASE):[^\]]*\]/gi)) {
+      const markerStart = marker.index!;
+      const markerEnd = markerStart + marker[0].length;
+
+      if (startIndex < markerEnd && endIndex > markerStart) {
+        return undefined;
+      }
+    }
+
+    if (/\[(?:EVIDENCE|PHASE):/i.test(result.alteredText)) {
       return undefined;
     }
 
