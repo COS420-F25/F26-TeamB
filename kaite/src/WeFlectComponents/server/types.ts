@@ -20,7 +20,8 @@ export type SendMessage = (
   sessionId: string,
   text: string,
   onEvent: (event: StreamEvent) => void,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  errorFrequency?: number
 ) => Promise<void>;
 
 export interface ReflectionServer {

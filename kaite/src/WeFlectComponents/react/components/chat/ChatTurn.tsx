@@ -9,9 +9,10 @@ import { Markdown } from "./Markdown";
 
 export interface ChatTurnProps {
   turn: ChatTurnData;
+  highlightErrors?: boolean;
 }
 
-export function ChatTurn({ turn }: ChatTurnProps) {
+export function ChatTurn({ turn, highlightErrors = false }: ChatTurnProps) {
   if (turn.role === "you") {
     return (
       <div className="turn you">
@@ -37,7 +38,7 @@ export function ChatTurn({ turn }: ChatTurnProps) {
   }
 
   return (
-    <div className="turn weflect">
+    <div className={`turn weflect${highlightErrors && turn.injectedError ? " injected-error" : ""}`}>
       <div className="who">KAIte</div>
       {body}
       {turn.evidence.map((text, i) => (

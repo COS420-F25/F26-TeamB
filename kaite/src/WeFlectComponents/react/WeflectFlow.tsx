@@ -28,6 +28,10 @@ import { ReflectionChat } from "./screens/ReflectionChat";
 export type FlowScreen = "import" | "redact" | "profile" | "framing" | "chat";
 
 export interface WeflectFlowProps {
+    /** Enables intentional errors in AI responses */
+  practiceMode?: boolean;
+  errorFrequency?: number;
+  highlightErrors?: boolean;
   /**
    * The two server calls the chat needs. Use createWeflectServer() for a
    * weflect backend or supply your own; see KAIte/server/types.ts.
@@ -65,6 +69,9 @@ const NO_DECISIONS: RedactionDecisions = { preserveOriginals: [], redactPreserve
 
 export function WeflectFlow({
   server,
+  practiceMode = false,
+  errorFrequency = 0.5,
+  highlightErrors = false,
   logConversation = true,
   exportGuideHref,
   onStartError = alertStartError,
@@ -164,8 +171,16 @@ export function WeflectFlow({
         onStart={(framing) => void startReflection(framing)}
         onBack={() => go("profile")}
       />
-      <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage}
-        onRequestSummary={requestSummary} summaryShown={summaryShown} />
+      <ReflectionChat
+      active={screen === "chat"}
+      sessionId={sessionId}
+      sendMessage={server.sendMessage}
+      practiceMode={practiceMode}
+      errorFrequency={errorFrequency}
+      highlightErrors={highlightErrors}
+      onRequestSummary={requestSummary}
+      summaryShown={summaryShown}
+      />
     </>
   );
 }

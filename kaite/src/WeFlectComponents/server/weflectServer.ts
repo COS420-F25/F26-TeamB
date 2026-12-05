@@ -46,8 +46,8 @@ export function createWeflectServer(options: WeflectServerOptions = {}): Reflect
       return data.sessionId;
     },
 
-    async sendMessage(sessionId, text, onEvent, signal): Promise<void> {
-      const res = await post("/api/message", { sessionId, text }, signal);
+    async sendMessage(sessionId, text, onEvent, signal, errorFrequency): Promise<void> {
+      const res = await post("/api/message", { sessionId, text, errorFrequency }, signal);
       if (!res.ok || !res.body) throw new Error(`Request failed (${res.status})`);
       await readSSE(res.body, onEvent);
     },
