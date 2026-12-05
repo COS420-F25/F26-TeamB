@@ -86,7 +86,7 @@ export {
   LIMITATIONS,
 } from "./logic/findings";
 export type { FindingsCounts, Limitation, LimitationGroup, RedactionDecisions } from "./logic/findings";
-export { summarize } from "./logic/summary";
+export { summarize } from "../screens/ReflectionSummary/Summarize";
 export { CUSTOM_MAX_CHARS, FRAMING_DIMENSIONS, normalizeFraming, renderFraming } from "./logic/framing";
 export type { FramingDimension, FramingDimensionId, FramingPreferences } from "./logic/framing";
 export { renderMarkdown } from "./logic/markdown";

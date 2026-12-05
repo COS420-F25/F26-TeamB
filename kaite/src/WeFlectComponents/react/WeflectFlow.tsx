@@ -15,7 +15,8 @@ import type { FramingPreferences } from "../logic/framing";
 import type { ConversationLog, RedactionResult, ReflectionSummary } from "../logic/types";
 import { applyDecisions, RedactionDecisions } from "../logic/findings";
 import { redactConversations } from "../logic/redaction";
-import { summarize } from "../logic/summary";
+import { summarize } from "../../screens/ReflectionSummary/Summarize";
+import type { ChatTurnData } from "./hooks/useReflectionChat";
 import type { ReflectionServer } from "../server/types";
 import { defaultDecisions } from "./lib/decisions";
 import { FramingScreen } from "./screens/FramingScreen";
@@ -52,6 +53,11 @@ export interface WeflectFlowProps {
   initialLog?: ConversationLog | null;
   /** Called by Back on the first screen when the flow was started with initialLog. */
   onExit?: () => void;
+  /**
+   * KAIte: called by "Generate summary" with the REDACTED log (never the raw
+   * one) and the chat's turns, so the host can show the summary.
+   */
+  onRequestSummary?: (redactedLog: ConversationLog, turns: ChatTurnData[]) => void;
 }
 
 const alertStartError = (): void => {
@@ -71,6 +77,7 @@ export function WeflectFlow({
   onStartError = alertStartError,
   initialLog = null,
   onExit,
+  onRequestSummary,
 }: WeflectFlowProps) {
   // Read once: the proposal for a log handed in by the host. Later changes to
   // the prop are ignored; remount the flow (a new key) to start over.
@@ -89,6 +96,16 @@ export function WeflectFlow({
   const [reviewRun, setReviewRun] = useState(0);
   const [starting, setStarting] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  // KAIte reflection summary: the redacted log it is built from (never the raw
+  // `log`), and whether the student has asked for it (hides the chat's button).
+  const [redactedLog, setRedactedLog] = useState<ConversationLog | null>(null);
+  const [summaryShown, setSummaryShown] = useState(false);
+
+  const requestSummary = (turns: ChatTurnData[]) => {
+    if (!redactedLog) return;
+    setSummaryShown(true);
+    onRequestSummary?.(redactedLog, turns);
+  };
 
   const go = (next: FlowScreen) => {
     setScreen(next);
@@ -111,7 +128,9 @@ export function WeflectFlow({
   const toProfile = () => {
     if (!log || !redaction) return;
     const decided = applyDecisions(log, redaction, decisions);
-    setSummary(summarize({ source: log.source, conversations: decided.conversations }));
+    const redacted: ConversationLog = { source: log.source, conversations: decided.conversations };
+    setRedactedLog(redacted);
+    setSummary(summarize(redacted));
     go("profile");
   };
 
@@ -152,13 +171,16 @@ export function WeflectFlow({
         onStart={(framing) => void startReflection(framing)}
         onBack={() => go("profile")}
       />
-      <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage} 
+      <ReflectionChat
+      active={screen === "chat"}
+      sessionId={sessionId}
+      sendMessage={server.sendMessage}
       practiceMode={practiceMode}
       errorFrequency={errorFrequency}
       highlightErrors={highlightErrors}
-      onRequestSummary={() => {
-        // Conversation summary will generate here.
-      }}/>
+      onRequestSummary={requestSummary}
+      summaryShown={summaryShown}
+      />
     </>
   );
 }
