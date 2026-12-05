@@ -52,10 +52,6 @@ export function shouldInject(settings: Settings): boolean {
     return false;
   }
 
-  if (settings.frequency >= 1) {
-    return true;
-  }
-
   return Math.random() < settings.frequency;
 }
 
@@ -106,7 +102,7 @@ export function injectError(
     return { text: integratedText };
   }
 
-  const allowedTypes = settings.allowedTypes ?? [...ErrorTypes];
+  const allowedTypes = settings.allowedTypes ?? [];
 
   if (!allowedTypes.includes('factual')) {
     return { text: integratedText };

@@ -5,7 +5,7 @@ import LoginScreen from './screens/Login/LoginScreen';
 import MainDashboardScreen from './screens/MainDashboard/MainDashboardScreen';
 import UploadAILogScreen from './screens/UploadAILog/UploadAILogScreen';
 import GoalConfigScreen from './screens/GoalConfig/GoalConfigScreen';
-import PracticeModeScreen from './screens/ErrorInsertionMode/PracticeModeScreen';
+import ErrorInsertionModeScreen from './screens/ErrorInsertionMode/ErrorInsertionModeScreen';
 import ReflectionScreen from './screens/Reflection/ReflectionScreen';
 import type { ConversationLog } from './WeFlectComponents/logic/types';
 import { useImportedFiles } from './WeFlectComponents/react/hooks/useImportedFiles';
@@ -32,7 +32,7 @@ function App(): React.JSX.Element {
     <UploadAILogScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} files={importedFiles} onContinue={startReflectionFlow} />,
     <GoalConfigScreen screenSetter={setScreenIndex} messageSetter={setMessage} message={message} />,
     <ReflectionScreen screenSetter={setScreenIndex} log={reflectionLog} />,
-    <PracticeModeScreen screenSetter={setScreenIndex} />
+    <ErrorInsertionModeScreen screenSetter={setScreenIndex} />
   ];
 
   return (

@@ -19,9 +19,10 @@ export interface ReflectionChatProps {
   onRequestSummary: () => void;
   /** Enables intentional errors during practice mode. */
   practiceMode?: boolean;
+  errorFrequency?: number;
 }
 
-export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummary, practiceMode = false }: ReflectionChatProps) {
+export function ReflectionChat({ sessionId, sendMessage, active, onRequestSummary, practiceMode = false, errorFrequency = 0.5}: ReflectionChatProps) {
   // Pass the practice mode setting to the reflection chat.
   const chat = useReflectionChat(sessionId, sendMessage, practiceMode);
 

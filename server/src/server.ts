@@ -23,6 +23,7 @@ import { normalizeFraming } from "./framing";
 import { withSteering } from "./steering";
 import { createConversationLogger, ConversationLogger } from "./conversation-log";
 import { CreateSessionRequest, ReflectionPhase, StreamEvent } from "./types";
+import { suggestError } from "./error-insertion";
 
 // PORT can be set in .env. The default is 4000 because the React dev server
 // (kaite/) takes 3000, and moves to 3001 when 3000 is busy. It must match the
@@ -214,7 +215,11 @@ function processBuffer(
 // POST /api/message — append a user turn and stream the assistant reply (SSE)
 // ---------------------------------------------------------------------------
 app.post("/api/message", async (req, res) => {
-  const { sessionId, text } = (req.body ?? {}) as { sessionId?: string; text?: string };
+    const { sessionId, text, errorFrequency } = (req.body ?? {}) as {
+    sessionId?: string;
+    text?: string;
+    errorFrequency?: number;
+  };
   const session = sessionId ? sessions.get(sessionId) : undefined;
   if (!session) {
     res.status(404).json({ error: "Unknown session" });
@@ -224,7 +229,12 @@ app.post("/api/message", async (req, res) => {
     res.status(400).json({ error: "text is required" });
     return;
   }
+  const frequency =
+    typeof errorFrequency === "number" && Number.isFinite(errorFrequency)
+      ? Math.max(0, Math.min(1, errorFrequency))
+      : 0;
 
+  const shouldInsertError = Math.random() < frequency;
   session.messages.push({ role: "user", content: text });
   session.log?.logTurn({
     role: "user",
@@ -317,7 +327,9 @@ app.post("/api/message", async (req, res) => {
     for (const e of events) emit(e);
     if (out) {
       displayFull += out;
-      send({ type: "delta", text: out });
+      if (!shouldInsertError) {
+        send({ type: "delta", text: out });
+      }
     }
   });
 
@@ -328,9 +340,46 @@ app.post("/api/message", async (req, res) => {
     for (const e of events) emit(e);
     if (out) {
       displayFull += out;
-      send({ type: "delta", text: out });
+      if (!shouldInsertError) {
+        send({ type: "delta", text: out });
+      }
     }
     pending = "";
+    if (shouldInsertError && !aborted) {
+      try {
+        const suggestion = await suggestError(client, MODEL, displayFull);
+
+        if (suggestion && !aborted) {
+          const startIndex = displayFull.indexOf(suggestion.originalText);
+
+          if (startIndex !== -1) {
+            displayFull =
+              displayFull.slice(0, startIndex) +
+              suggestion.alteredText +
+              displayFull.slice(startIndex + suggestion.originalText.length);
+
+            send({
+              type: "injected_error",
+              error: {
+                id: randomUUID(),
+                type: "factual",
+                originalText: suggestion.originalText,
+                alteredText: suggestion.alteredText,
+                explanation: suggestion.explanation,
+                startIndex,
+                endIndex: startIndex + suggestion.alteredText.length,
+              },
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Error insertion failed:", err);
+      }
+
+      if (!aborted) {
+        send({ type: "delta", text: displayFull });
+      }
+    }
 
     // Record the clean (marker-free) assistant text in history. The " "
     // fallback matters when a reply was nothing but markers: the Messages API

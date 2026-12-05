@@ -8,8 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { StreamEvent } from "../../logic/types";
 import type { SendMessage } from "../../server/types";
 import { KICKOFF_MESSAGE, SKIP_MESSAGE } from "../lib/messages";
-// Used to insert and record intentional errors during practice mode
-import { injectError } from "../../../components/ErrorInsertionMode/errorInjector";
 import type { InjectedError } from "../../../components/ErrorInsertionMode/errorInjector";
 
 export interface YouTurn {
@@ -52,6 +50,8 @@ export function applyStreamEvent(turn: WeflectTurn, event: StreamEvent): Weflect
       return { ...turn, raw: turn.raw + event.text };
     case "evidence":
       return { ...turn, evidence: [...turn.evidence, event.text] };
+    case "injected_error":
+      return { ...turn, injectedError: event.error };
     case "turn_end":
       // For a deferred turn this is the one and only paint.
       return { ...turn, deferred: false };
@@ -73,7 +73,8 @@ export function applyStreamEvent(turn: WeflectTurn, event: StreamEvent): Weflect
 export function useReflectionChat(
   sessionId: string | null,
   sendMessage: SendMessage,
-  practiceMode: boolean = false
+  practiceMode: boolean = false,
+  errorFrequency: number = 0.5
 ): ReflectionChat {
   const [turns, setTurns] = useState<ChatTurnData[]>([]);
   const [busy, setBusy] = useState(false);
@@ -108,23 +109,13 @@ export function useReflectionChat(
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        await sendRef.current(sessionId, text, (event) => updateReply((t) => applyStreamEvent(t, event)), controller.signal);
-        // Insert an intentional error after the AI finishes responding.
-        if (practiceMode && !controller.signal.aborted) {
-          updateReply((turn) => {
-            const result = injectError(turn.raw, {
-              enabled: true,
-              frequency: 0.5,
-              allowedTypes: ['factual'],
-            });
-
-            return {
-              ...turn,
-              raw: result.text,
-              injectedError: result.error,
-            };
-          });
-        }
+        await sendRef.current(
+          sessionId,
+          text,
+          (event) => updateReply((t) => applyStreamEvent(t, event)),
+          controller.signal,
+          practiceMode ? errorFrequency : 0
+        );
       } catch (err) {
         if (controller.signal.aborted) return; // unmounted mid-stream
         updateReply((t) => ({ ...t, failed: true, deferred: false }));
@@ -133,7 +124,7 @@ export function useReflectionChat(
         if (!controller.signal.aborted) setBusy(false);
       }
     },
-    [sessionId, practiceMode]
+    [sessionId, practiceMode, errorFrequency]
   );
 
   // Kickoff. Scheduled on a timer that the cleanup cancels, so React

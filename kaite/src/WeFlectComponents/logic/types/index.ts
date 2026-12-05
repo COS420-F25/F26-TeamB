@@ -395,6 +395,15 @@ export type StreamEvent =
   | { type: "delta"; text: string }
   | { type: "phase"; phase: ReflectionPhase }
   | { type: "evidence"; text: string }
+  | { type: "injected_error"; error: {
+    id: string;
+    type: "factual";
+    originalText: string;
+    alteredText: string;
+    explanation: string;
+    startIndex: number;
+    endIndex: number;
+    } }
   | { type: "turn_end" }
   | { type: "error"; message: string };
 

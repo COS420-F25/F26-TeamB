@@ -382,6 +382,7 @@ export interface CreateSessionResponse {
 export interface SendMessageRequest {
   sessionId: string;
   text: string;
+  errorFrequency?: number;
 }
 
 /**
@@ -395,6 +396,15 @@ export type StreamEvent =
   | { type: "delta"; text: string }
   | { type: "phase"; phase: ReflectionPhase }
   | { type: "evidence"; text: string }
+  | { type: "injected_error"; error: {
+    id: string;
+    type: string;
+    originalText: string;
+    alteredText: string;
+    explanation: string;
+    startIndex: number;
+    endIndex: number;
+    } }
   | { type: "turn_end" }
   | { type: "error"; message: string };
 
