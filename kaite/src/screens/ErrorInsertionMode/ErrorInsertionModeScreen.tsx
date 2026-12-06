@@ -140,6 +140,77 @@ function ErrorInsertionModeScreen({
         </p>
       </header>
 
+      <div className="error-layout">
+        <div className="error-column">
+          <h2>Error insertion preferences</h2>
+          <p>Error frequency</p>
+          <div className="error-frequency">
+            {[
+              { label: 'Off', value: 0 },
+              { label: 'Low', value: 0.1 },
+              { label: 'Medium', value: 0.2 },
+              { label: 'High', value: 0.5 },
+              { label: 'Always', value: 1 },
+            ].map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                className="error-frequency-btn"
+                aria-pressed={errorSettings.errorFrequency === option.value}
+                onClick={() =>
+                  setErrorSettings({
+                    ...errorSettings,
+                    errorEnabled: option.value > 0,
+                    errorFrequency: option.value,
+                  })
+                }
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <p className="error-description">
+            {errorSettings.errorEnabled
+              ? `Errors may be inserted into approximately ${Math.round(
+                  errorSettings.errorFrequency * 100
+                )}% of AI responses.`
+              : 'No intentional errors will be inserted.'}
+          </p>
+          <div className="form-check form-switch">
+            <input
+              id="highlight-errors"
+              className="form-check-input"
+              type="checkbox"
+              checked={highlightErrors}
+              onChange={(e) => setHighlightErrors(e.target.checked)}
+            />
+            <label className="form-check-label" htmlFor="highlight-errors">
+              Highlight messages with an inserted error
+            </label>
+          </div>
+        </div>
+        <div className="error-column">
+          <h2>What error insertion looks like</h2>
+          <div className="error-example-message">
+            <strong>KAITE</strong>
+            <p>
+              The capital of France is{' '}
+              {highlightErrors ? <mark>Berlin</mark> : 'Berlin'}.
+            </p>
+          </div>
+
+          <div className="error-example-user">
+            <strong>You</strong>
+            <p>Isn&apos;t the capital of France Paris?</p>
+          </div>
+
+          <div className="error-example-feedback">
+            <strong>Nice catch!</strong>
+            <p>You found the inserted error. Paris is the correct answer.</p>
+          </div>
+        </div>
+      </div>
+
       <section className="error-practice" aria-label="Practice round">
         <div className="error-practice-header">
           <h2>Practice round</h2>
@@ -236,18 +307,6 @@ function ErrorInsertionModeScreen({
       </section>
 
       <div className="error-actions">
-        <div className="form-check form-switch me-auto">
-          <input
-            id="highlight-errors"
-            className="form-check-input"
-            type="checkbox"
-            checked={highlightErrors}
-            onChange={(e) => setHighlightErrors(e.target.checked)}
-          />
-          <label className="form-check-label" htmlFor="highlight-errors">
-            Highlight messages with an inserted error (conversation)
-          </label>
-        </div>
         {/* Return to the main dashboard. */}
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import ErrorInsertionModeScreen from './ErrorInsertionModeScreen';
@@ -31,6 +31,11 @@ const factualResponse = {
   },
 };
 
+// The page also has a static preview ("Nice catch!", "...is Berlin."), so text
+// assertions about a round are scoped to the practice section.
+const practice = () =>
+  within(screen.getByRole('region', { name: /practice round/i }));
+
 const generate = () =>
   userEvent.click(
     screen.getByRole('button', { name: /generate practice response/i })
@@ -56,14 +61,14 @@ describe('ErrorInsertionModeScreen', () => {
 
     await generate();
     expect(
-      await screen.findByText(/The mitochondria is the capital of France\./i)
+      await practice().findByText(/The mitochondria is the capital of France\./i)
     ).toBeInTheDocument();
 
     await guessAndSubmit(
       'It is the powerhouse of the cell, not the capital of France'
     );
 
-    expect(await screen.findByText(/caught!/i)).toBeInTheDocument();
+    expect(await practice().findByText(/caught!/i)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/nice catch/i);
   });
 
@@ -74,9 +79,9 @@ describe('ErrorInsertionModeScreen', () => {
     await generate();
     await guessAndSubmit('Looks good to me');
 
-    expect(await screen.findByText(/not yet\./i)).toBeInTheDocument();
-    expect(screen.queryByText(/caught!/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/nice catch/i)).not.toBeInTheDocument();
+    expect(await practice().findByText(/not yet\./i)).toBeInTheDocument();
+    expect(practice().queryByText(/caught!/i)).not.toBeInTheDocument();
+    expect(practice().queryByText(/nice catch/i)).not.toBeInTheDocument();
   });
 
   test('handles a response where no error was inserted', async () => {
@@ -88,11 +93,11 @@ describe('ErrorInsertionModeScreen', () => {
     await generate();
     await guessAndSubmit('Looks fine to me');
 
-    expect(await screen.findByText(/no error this time/i)).toBeInTheDocument();
+    expect(await practice().findByText(/no error this time/i)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
       /no error was inserted/i
     );
-    expect(screen.queryByText(/caught!/i)).not.toBeInTheDocument();
+    expect(practice().queryByText(/caught!/i)).not.toBeInTheDocument();
   });
 
   test('reveal error shows what was changed', async () => {
@@ -145,7 +150,7 @@ describe('ErrorInsertionModeScreen', () => {
       expect.objectContaining({ difficulty: 'hard' })
     );
     expect(
-      await screen.findByText(/The capital of France is Berlin\./i)
+      await practice().findByText(/The capital of France is Berlin\./i)
     ).toBeInTheDocument();
   });
 
