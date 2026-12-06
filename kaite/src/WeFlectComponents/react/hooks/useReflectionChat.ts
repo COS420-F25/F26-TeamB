@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { StreamEvent } from "../../logic/types";
 import type { SendMessage } from "../../server/types";
 import { KICKOFF_MESSAGE, SKIP_MESSAGE } from "../lib/messages";
+import type { InjectedError } from "../../../components/ErrorInsertionMode/errorInjector";
 
 export interface YouTurn {
   id: number;
@@ -26,6 +27,8 @@ export interface WeflectTurn {
   deferred: boolean;
   /** The request or stream failed; the body shows a plain retry message instead. */
   failed: boolean;
+  /** Stores the inserted error and its location for practice mode. */
+  injectedError?: InjectedError;
 }
 
 export type ChatTurnData = YouTurn | WeflectTurn;
@@ -47,6 +50,8 @@ export function applyStreamEvent(turn: WeflectTurn, event: StreamEvent): Weflect
       return { ...turn, raw: turn.raw + event.text };
     case "evidence":
       return { ...turn, evidence: [...turn.evidence, event.text] };
+    case "injected_error":
+      return { ...turn, injectedError: event.error };
     case "turn_end":
       // For a deferred turn this is the one and only paint.
       return { ...turn, deferred: false };
@@ -64,7 +69,13 @@ export function applyStreamEvent(turn: WeflectTurn, event: StreamEvent): Weflect
  * idle. When it is set, the hidden kickoff turn is sent once; its reply (the
  * opening summary document) is shown all at once instead of streaming in.
  */
-export function useReflectionChat(sessionId: string | null, sendMessage: SendMessage): ReflectionChat {
+// Practice mode is optional so normal reflection chats stay unchanged.
+export function useReflectionChat(
+  sessionId: string | null,
+  sendMessage: SendMessage,
+  practiceMode: boolean = false,
+  errorFrequency: number = 0.5
+): ReflectionChat {
   const [turns, setTurns] = useState<ChatTurnData[]>([]);
   const [busy, setBusy] = useState(false);
   const nextId = useRef(1);
@@ -98,7 +109,13 @@ export function useReflectionChat(sessionId: string | null, sendMessage: SendMes
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        await sendRef.current(sessionId, text, (event) => updateReply((t) => applyStreamEvent(t, event)), controller.signal);
+        await sendRef.current(
+          sessionId,
+          text,
+          (event) => updateReply((t) => applyStreamEvent(t, event)),
+          controller.signal,
+          practiceMode ? errorFrequency : 0
+        );
       } catch (err) {
         if (controller.signal.aborted) return; // unmounted mid-stream
         updateReply((t) => ({ ...t, failed: true, deferred: false }));
@@ -107,7 +124,7 @@ export function useReflectionChat(sessionId: string | null, sendMessage: SendMes
         if (!controller.signal.aborted) setBusy(false);
       }
     },
-    [sessionId]
+    [sessionId, practiceMode, errorFrequency]
   );
 
   // Kickoff. Scheduled on a timer that the cleanup cancels, so React

@@ -24,7 +24,7 @@ function standfirst(s: ReflectionSummary): string {
   const range = i.firstDate && i.lastDate ? `, ${i.firstDate.slice(0, 10)} to ${i.lastDate.slice(0, 10)}` : "";
   return (
     `${i.conversationCount} conversations${range}. Counts come from what you imported. ` +
-    `Labels are WeFlect's best guess — you can correct any of them in the reflection.`
+    `Labels are KAIte's best guess — you can correct any of them in the reflection.`
   );
 }
 
@@ -42,7 +42,7 @@ export function ProfileDashboard({ summary, onContinue, onBack, active }: Profil
               <h2 className="block">Where AI shows up</h2>
               <DomainBubbles domains={summary.domains} />
               <p className="thin-edge">
-                Sizes come from how many conversations fell into each area. Labels are WeFlect's best guess; they may be
+                Sizes come from how many conversations fell into each area. Labels are KAIte's best guess; they may be
                 off.
               </p>
             </section>

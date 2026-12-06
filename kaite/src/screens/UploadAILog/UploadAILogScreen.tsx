@@ -1,34 +1,39 @@
 import React from 'react';
+import { MDBContainer } from 'mdb-react-ui-kit';
 import './UploadAILogScreen.css';
 import FileUploadBox from './FileUploadBox';
+import type { ImportedFiles } from '../../WeFlectComponents/react/hooks/useImportedFiles';
+import type { ConversationLog } from '../../WeFlectComponents/logic/types';
+import KaiteNavBar from '../../components/KaiteNavBar/KaiteNavBar';
 
 interface uploadAILogScreenProps {
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
     messageSetter: React.Dispatch<React.SetStateAction<string>>;
     message?: string;
+    /**
+     * The imported files (useImportedFiles), owned by App so the list is still
+     * there when the user comes Back from the redaction review.
+     */
+    files: ImportedFiles;
+    /** Called with the merged log when the user continues to the redaction review. */
+    onContinue?: (log: ConversationLog) => void;
 }
 
-function UploadAILogScreen({ screenSetter, messageSetter, message }: uploadAILogScreenProps): React.JSX.Element {
+function UploadAILogScreen({ screenSetter, messageSetter, message, files, onContinue }: uploadAILogScreenProps): React.JSX.Element {
   const switchToMainScreen = (): void => {
     messageSetter('');
     screenSetter(1);
   }
+
+  // files.log is null until at least one conversation has parsed.
+  const continueToReview = (): void => {
+    if (files.log) onContinue?.(files.log);
+  }
   return (
-    <div className="upload-screen">
-      {/* Navigation bar */}
-      <header className="upload-navbar">
-        <div className="upload-navbar-brand">KAIte</div>
-
-        <nav className="upload-navbar-links" aria-label="Main navigation">
-          <a href="#home">Home</a>
-          <a href="#chat-history">Chat history</a>
-          <a href="#settings">Settings</a>
-          <div className="upload-avatar" aria-label="User profile">
-            NM
-          </div>
-        </nav>
-      </header>
-
+    <>
+    {/* Navigation bar */}
+    <KaiteNavBar screenSetter={screenSetter} />
+    <MDBContainer fluid className="upload-screen">
       {/* Main content */}
       
       <main className="upload-main">
@@ -89,7 +94,7 @@ function UploadAILogScreen({ screenSetter, messageSetter, message }: uploadAILog
         </div>
 
         {/* File upload area */}
-        <FileUploadBox onUploadMessage={messageSetter}/>
+        <FileUploadBox files={files} />
 
         {/* Bottom navigation */}
         <footer className="upload-footer">
@@ -99,13 +104,19 @@ function UploadAILogScreen({ screenSetter, messageSetter, message }: uploadAILog
 
           <div className="upload-continue">
             <span>Add at least one chat or file to continue</span>
-            <button type="button" className="upload-continue-button">
+            <button
+              type="button"
+              className="upload-continue-button"
+              disabled={!files.log}
+              onClick={continueToReview}
+            >
               CONTINUE TO REVIEW <span aria-hidden="true">→</span>
             </button>
           </div>
         </footer>
       </main>
-    </div>
+    </MDBContainer>
+    </>
   );
 };
 

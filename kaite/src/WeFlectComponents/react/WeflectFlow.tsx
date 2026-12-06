@@ -15,7 +15,8 @@ import type { FramingPreferences } from "../logic/framing";
 import type { ConversationLog, RedactionResult, ReflectionSummary } from "../logic/types";
 import { applyDecisions, RedactionDecisions } from "../logic/findings";
 import { redactConversations } from "../logic/redaction";
-import { summarize } from "../logic/summary";
+import { summarize } from "../../screens/ReflectionSummary/Summarize";
+import type { ChatTurnData } from "./hooks/useReflectionChat";
 import type { ReflectionServer } from "../server/types";
 import { defaultDecisions } from "./lib/decisions";
 import { FramingScreen } from "./screens/FramingScreen";
@@ -27,6 +28,10 @@ import { ReflectionChat } from "./screens/ReflectionChat";
 export type FlowScreen = "import" | "redact" | "profile" | "framing" | "chat";
 
 export interface WeflectFlowProps {
+    /** Enables intentional errors in AI responses */
+  practiceMode?: boolean;
+  errorFrequency?: number;
+  highlightErrors?: boolean;
   /**
    * The two server calls the chat needs. Use createWeflectServer() for a
    * weflect backend or supply your own; see KAIte/server/types.ts.
@@ -41,6 +46,18 @@ export interface WeflectFlowProps {
   exportGuideHref?: string;
   /** Called when the session cannot be created. Defaults to an alert. */
   onStartError?: (error: unknown) => void;
+  /**
+   * A log the host already imported. When set, the flow starts at the
+   * redaction review and the import screen is not rendered.
+   */
+  initialLog?: ConversationLog | null;
+  /** Called by Back on the first screen when the flow was started with initialLog. */
+  onExit?: () => void;
+  /**
+   * KAIte: called by "Generate summary" with the REDACTED log (never the raw
+   * one) and the chat's turns, so the host can show the summary.
+   */
+  onRequestSummary?: (redactedLog: ConversationLog, turns: ChatTurnData[]) => void;
 }
 
 const alertStartError = (): void => {
@@ -52,22 +69,43 @@ const NO_DECISIONS: RedactionDecisions = { preserveOriginals: [], redactPreserve
 
 export function WeflectFlow({
   server,
+  practiceMode = false,
+  errorFrequency = 0.5,
+  highlightErrors = false,
   logConversation = true,
   exportGuideHref,
   onStartError = alertStartError,
+  initialLog = null,
+  onExit,
+  onRequestSummary,
 }: WeflectFlowProps) {
-  const [screen, setScreen] = useState<FlowScreen>("import");
+  // Read once: the proposal for a log handed in by the host. Later changes to
+  // the prop are ignored; remount the flow (a new key) to start over.
+  const [seed] = useState(() => (initialLog ? { log: initialLog, proposal: redactConversations(initialLog) } : null));
+  const [screen, setScreen] = useState<FlowScreen>(seed ? "redact" : "import");
   // The three artifacts of the pipeline, each produced by the screen before it.
   // `redaction` stays the undecided proposal so going Back keeps the ticks editable.
-  const [log, setLog] = useState<ConversationLog | null>(null);
-  const [redaction, setRedaction] = useState<RedactionResult | null>(null);
+  const [log, setLog] = useState<ConversationLog | null>(seed ? seed.log : null);
+  const [redaction, setRedaction] = useState<RedactionResult | null>(seed ? seed.proposal : null);
   const [summary, setSummary] = useState<ReflectionSummary | null>(null);
-  const [decisions, setDecisions] = useState<RedactionDecisions>(NO_DECISIONS);
+  const [decisions, setDecisions] = useState<RedactionDecisions>(() =>
+    seed ? defaultDecisions(seed.proposal) : NO_DECISIONS,
+  );
   // Bumped on every new proposal so the review screen starts fresh (sort
   // order, open panels).
   const [reviewRun, setReviewRun] = useState(0);
   const [starting, setStarting] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  // KAIte reflection summary: the redacted log it is built from (never the raw
+  // `log`), and whether the student has asked for it (hides the chat's button).
+  const [redactedLog, setRedactedLog] = useState<ConversationLog | null>(null);
+  const [summaryShown, setSummaryShown] = useState(false);
+
+  const requestSummary = (turns: ChatTurnData[]) => {
+    if (!redactedLog) return;
+    setSummaryShown(true);
+    onRequestSummary?.(redactedLog, turns);
+  };
 
   const go = (next: FlowScreen) => {
     setScreen(next);
@@ -90,7 +128,9 @@ export function WeflectFlow({
   const toProfile = () => {
     if (!log || !redaction) return;
     const decided = applyDecisions(log, redaction, decisions);
-    setSummary(summarize({ source: log.source, conversations: decided.conversations }));
+    const redacted: ConversationLog = { source: log.source, conversations: decided.conversations };
+    setRedactedLog(redacted);
+    setSummary(summarize(redacted));
     go("profile");
   };
 
@@ -109,7 +149,7 @@ export function WeflectFlow({
 
   return (
     <>
-      <ImportScreen active={screen === "import"} onContinue={toReview} exportGuideHref={exportGuideHref} />
+      {!seed && <ImportScreen active={screen === "import"} onContinue={toReview} exportGuideHref={exportGuideHref} />}
       <RedactionReview
         key={reviewRun}
         active={screen === "redact"}
@@ -117,7 +157,7 @@ export function WeflectFlow({
         decisions={decisions}
         onDecisionsChange={setDecisions}
         onContinue={toProfile}
-        onBack={() => go("import")}
+        onBack={seed ? () => onExit?.() : () => go("import")}
       />
       <ProfileDashboard
         active={screen === "profile"}
@@ -131,7 +171,16 @@ export function WeflectFlow({
         onStart={(framing) => void startReflection(framing)}
         onBack={() => go("profile")}
       />
-      <ReflectionChat active={screen === "chat"} sessionId={sessionId} sendMessage={server.sendMessage} />
+      <ReflectionChat
+      active={screen === "chat"}
+      sessionId={sessionId}
+      sendMessage={server.sendMessage}
+      practiceMode={practiceMode}
+      errorFrequency={errorFrequency}
+      highlightErrors={highlightErrors}
+      onRequestSummary={requestSummary}
+      summaryShown={summaryShown}
+      />
     </>
   );
 }

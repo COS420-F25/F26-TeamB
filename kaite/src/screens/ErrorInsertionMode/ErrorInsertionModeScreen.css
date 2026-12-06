@@ -1,0 +1,185 @@
+.error-page {
+  --error-bg: #ebede9;
+  --error-surface: #f7f8f3;
+  --error-text: #252824;
+  --error-muted: #62675f;
+  --error-border: #c4c8bf;
+  --error-accent: #655b5b;
+  --error-accent-hover: #796e6e;
+
+  min-height: 100vh;
+  background: var(--error-bg);
+  color: var(--error-text);
+  padding-bottom: 3rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .error-page {
+    --error-bg: #121212;
+    --error-surface: #332d2d;
+    --error-text: #ffffff;
+    --error-muted: #a9a3a3;
+    --error-border: #777171;
+    --error-accent: #655b5b;
+    --error-accent-hover: #796e6e;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.error-hero {
+  padding: 3rem 4rem 1rem;
+}
+
+.error-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--error-muted);
+  margin-bottom: 0.5rem;
+}
+
+.error-heading {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.error-description {
+  max-width: 640px;
+  color: var(--error-muted);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Practice layout ---------- */
+
+.error-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 1rem 4rem;
+  padding: 2rem;
+  border: 1px solid var(--error-border);
+  border-radius: 1rem;
+  background: var(--error-surface);
+}
+
+.error-column {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .error-layout {
+    grid-template-columns: 1fr;
+    margin: 1rem;
+    padding: 1rem;
+  }
+}
+
+/* ---------- Example conversation ---------- */
+
+.error-example-message,
+.error-example-user,
+.error-example-feedback {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.error-example-message {
+  background: #f8e1e1;
+  border: 1px solid #d9aaaa;
+  color: #653535;
+}
+
+.error-example-user {
+  background: var(--error-accent);
+  color: #fff;
+  margin-left: 2rem;
+}
+
+.error-example-feedback {
+  background: #e0eddf;
+  border: 1px solid #b5cbb3;
+  color: #345c32;
+}
+
+.error-example-message p,
+.error-example-user p,
+.error-example-feedback p {
+  margin: 0.5rem 0 0;
+}
+
+/* ---------- Error frequency ---------- */
+
+.error-frequency {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.error-frequency-btn {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1px solid var(--error-border);
+  border-radius: 0.5rem;
+  background: var(--error-surface);
+  color: var(--error-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-frequency-btn:hover {
+  border-color: var(--error-accent);
+}
+
+.error-frequency-btn[aria-pressed="true"] {
+  background: var(--error-accent);
+  border-color: var(--error-accent);
+  color: #fff;
+}
+
+/* ---------- Action buttons ---------- */
+
+.error-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 4rem;
+}
+
+.error-btn-primary,
+.error-btn-secondary {
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-btn-primary {
+  background: var(--error-accent);
+  border: 1px solid var(--error-accent);
+  color: #fff;
+}
+
+.error-btn-primary:hover {
+  background: var(--error-accent-hover);
+}
+
+.error-btn-secondary {
+  background: var(--error-surface);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+}
+
+.error-btn-secondary:hover {
+  background: var(--error-bg);
+}
+
+.turn.weflect.injected-error {
+  outline: 2px solid #d97786;
+  border-radius: 8px;
+}

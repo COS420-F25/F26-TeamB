@@ -77,7 +77,7 @@ export function useImportedFiles(): ImportedFiles {
   const addFiles = useCallback(async (files: NamedFile[]) => {
     const supported = files.filter((f) => isSupported(f.path));
     if (supported.length === 0) {
-      setNotice("No supported files found. WeFlect reads .json, .jsonl, .txt, and .md exports.");
+      setNotice("No supported files found. KAIte reads .json, .jsonl, .txt, and .md exports.");
       return;
     }
     setNotice(`Reading ${supported.length} file${supported.length === 1 ? "" : "s"}…`);

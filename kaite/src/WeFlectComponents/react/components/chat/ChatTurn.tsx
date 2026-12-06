@@ -1,6 +1,6 @@
 // KAIte/react/components/chat/ChatTurn.tsx
 //
-// One bubble in the reflection log: the student's message, or a WeFlect reply
+// One bubble in the reflection log: the student's message, or a KAIte reply
 // with its evidence notes.
 
 import type { ChatTurnData } from "../../hooks/useReflectionChat";
@@ -9,9 +9,10 @@ import { Markdown } from "./Markdown";
 
 export interface ChatTurnProps {
   turn: ChatTurnData;
+  highlightErrors?: boolean;
 }
 
-export function ChatTurn({ turn }: ChatTurnProps) {
+export function ChatTurn({ turn, highlightErrors = false }: ChatTurnProps) {
   if (turn.role === "you") {
     return (
       <div className="turn you">
@@ -37,8 +38,8 @@ export function ChatTurn({ turn }: ChatTurnProps) {
   }
 
   return (
-    <div className="turn weflect">
-      <div className="who">WeFlect</div>
+    <div className={`turn weflect${highlightErrors && turn.injectedError ? " injected-error" : ""}`}>
+      <div className="who">KAIte</div>
       {body}
       {turn.evidence.map((text, i) => (
         <EvidenceNote key={i} text={text} />

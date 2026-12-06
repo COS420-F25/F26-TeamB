@@ -27,7 +27,7 @@ const NOTICE = REDACTION_IS_STUB
   ? "Redaction is not active in this build. A dedicated redaction step will be added that hides " +
     "names, emails, and file paths before your profile is built. Until then, nothing is uploaded — " +
     "your conversation text stays in this browser and only a summary of patterns is ever sent."
-  : "WeFlect found some things that look personal. They're hidden by default and stay in this browser.";
+  : "KAIte found some things that look personal. They're hidden by default and stay in this browser.";
 
 export function RedactionReview({
   redaction,
@@ -42,7 +42,7 @@ export function RedactionReview({
       <p className="eyebrow">Setup · step 3 of 3</p>
       <h1>What stays private</h1>
       <p className="standfirst">
-        Before WeFlect builds your profile, this step shows what is kept private. Sensitive details stay in this
+        Before KAIte builds your profile, this step shows what is kept private. Sensitive details stay in this
         browser.
       </p>
 
