@@ -183,3 +183,115 @@
   outline: 2px solid #d97786;
   border-radius: 8px;
 }
+/* ---------- Practice round ---------- */
+
+.error-practice {
+  margin: 1rem 4rem;
+  padding: 2rem;
+  border: 1px solid var(--error-border);
+  border-radius: 1rem;
+  background: var(--error-surface);
+}
+
+.error-practice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.error-practice-header h2 {
+  margin: 0;
+}
+
+.error-practice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.error-response {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--error-border);
+  border-radius: 0.75rem;
+  background: var(--error-bg);
+}
+
+.error-response p {
+  margin: 0.5rem 0 0;
+}
+
+.error-response mark,
+.error-reveal mark {
+  background: #f8e1e1;
+  color: #653535;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.error-guess-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.error-guess-input {
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--error-border);
+  border-radius: 0.5rem;
+  background: var(--error-surface);
+  color: var(--error-text);
+}
+
+.error-guess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.error-btn-primary:disabled,
+.error-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-result,
+.error-reveal {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--error-border);
+}
+
+.error-result p,
+.error-reveal p {
+  margin: 0.5rem 0 0;
+}
+
+.error-result--caught {
+  background: #e0eddf;
+  border-color: #b5cbb3;
+  color: #345c32;
+}
+
+.error-result--missed {
+  background: #f8e1e1;
+  border-color: #d9aaaa;
+  color: #653535;
+}
+
+.error-result--clean {
+  background: var(--error-bg);
+}
+
+@media (max-width: 768px) {
+  .error-practice {
+    margin: 1rem;
+    padding: 1rem;
+  }
+}

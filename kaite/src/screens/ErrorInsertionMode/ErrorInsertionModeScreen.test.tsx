@@ -36,9 +36,18 @@ const generate = () =>
     screen.getByRole('button', { name: /generate practice response/i })
   );
 
-describe('PracticeModeScreen', () => {
+const guessAndSubmit = async (guess: string) => {
+  await userEvent.type(
+    screen.getByLabelText(/what's wrong with this response/i),
+    guess
+  );
+  await userEvent.click(screen.getByRole('button', { name: /submit guess/i }));
+};
+
+describe('ErrorInsertionModeScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    // Clear calls and any leftover return values between tests.
+    (injectError as jest.Mock).mockReset();
   });
 
   test('shows a success message when the user catches the error', async () => {
@@ -50,11 +59,9 @@ describe('PracticeModeScreen', () => {
       await screen.findByText(/The mitochondria is the capital of France\./i)
     ).toBeInTheDocument();
 
-    await userEvent.type(
-      screen.getByLabelText(/what's wrong with this response/i),
+    await guessAndSubmit(
       'It is the powerhouse of the cell, not the capital of France'
     );
-    await userEvent.click(screen.getByRole('button', { name: /submit guess/i }));
 
     expect(await screen.findByText(/caught!/i)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/nice catch/i);
@@ -65,15 +72,39 @@ describe('PracticeModeScreen', () => {
     render(<ErrorInsertionModeScreen screenSetter={jest.fn()} />);
 
     await generate();
-    await userEvent.type(
-      screen.getByLabelText(/what's wrong with this response/i),
-      'Looks good to me'
-    );
-    await userEvent.click(screen.getByRole('button', { name: /submit guess/i }));
+    await guessAndSubmit('Looks good to me');
 
     expect(await screen.findByText(/not yet\./i)).toBeInTheDocument();
     expect(screen.queryByText(/caught!/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/nice catch/i)).not.toBeInTheDocument();
+  });
+
+  test('handles a response where no error was inserted', async () => {
+    (injectError as jest.Mock).mockReturnValue({
+      text: 'The capital of France is Paris.',
+    });
+    render(<ErrorInsertionModeScreen screenSetter={jest.fn()} />);
+
+    await generate();
+    await guessAndSubmit('Looks fine to me');
+
+    expect(await screen.findByText(/no error this time/i)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /no error was inserted/i
+    );
+    expect(screen.queryByText(/caught!/i)).not.toBeInTheDocument();
+  });
+
+  test('reveal error shows what was changed', async () => {
+    (injectError as jest.Mock).mockReturnValue(factualResponse);
+    render(<ErrorInsertionModeScreen screenSetter={jest.fn()} />);
+
+    await generate();
+    await userEvent.click(screen.getByRole('button', { name: /reveal error/i }));
+
+    const panel = screen.getByRole('region', { name: /revealed error/i });
+    expect(panel).toHaveTextContent(/powerhouse of the cell/i);
+    expect(panel).toHaveTextContent(/swapped a fact/i);
   });
 
   test('changed settings are used for the next generated response', async () => {
@@ -86,7 +117,7 @@ describe('PracticeModeScreen', () => {
 
     render(<ErrorInsertionModeScreen screenSetter={jest.fn()} />);
 
-    // Turn 1 uses the defaults from ErrorSettingsCard.
+    // Round 1 uses the defaults from ErrorSettingsCard.
     await generate();
     expect(injectError).toHaveBeenCalledTimes(1);
     expect(injectError).toHaveBeenLastCalledWith(
@@ -99,15 +130,14 @@ describe('PracticeModeScreen', () => {
       })
     );
 
-    // Settings are only reachable after revealing the answer.
-    await userEvent.click(screen.getByRole('button', { name: /reveal error/i }));
+    // Change a setting and save it.
     await userEvent.click(
       screen.getByRole('button', { name: /change error settings/i })
     );
     await userEvent.selectOptions(screen.getByLabelText(/difficulty/i), 'hard');
     await userEvent.click(screen.getByRole('button', { name: /save settings/i }));
 
-    // Turn 2 should use the new settings.
+    // Round 2 should use the new settings.
     await generate();
     expect(injectError).toHaveBeenCalledTimes(2);
     expect(injectError).toHaveBeenLastCalledWith(
@@ -117,5 +147,15 @@ describe('PracticeModeScreen', () => {
     expect(
       await screen.findByText(/The capital of France is Berlin\./i)
     ).toBeInTheDocument();
+  });
+
+  test('back to dashboard returns to screen 1', async () => {
+    const screenSetter = jest.fn();
+    render(<ErrorInsertionModeScreen screenSetter={screenSetter} />);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /back to dashboard/i })
+    );
+    expect(screenSetter).toHaveBeenCalledWith(1);
   });
 });

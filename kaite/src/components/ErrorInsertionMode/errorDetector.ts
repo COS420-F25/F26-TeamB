@@ -55,8 +55,29 @@ const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 
+/** True if the user's wording signals "something is wrong" (e.g. "incorrect", "should be"). */
+function hasFlag(userInput: string): boolean {
+  return FLAG_PATTERN.test(userInput.toLowerCase().replace(/[\u2018\u2019]/g, "'"));
+}
+
+/**
+ * The injector can legitimately return no error (frequency < 1, errors disabled,
+ * or no supported fact in the text). Nothing can be "caught" in that case, so
+ * just tell the user whether their instinct was right.
+ */
+function evaluateNoError(userInput: string): DetectionResult {
+  return {
+    caught: false,
+    confidence: 0,
+    feedback: hasFlag(userInput)
+      ? 'No error was inserted in this response, so there was nothing to catch. Double-check a claim before calling it wrong.'
+      : 'No error was inserted in this response, and you did not flag one. Well judged.',
+  };
+}
+
 //Creating the evaluate function
-export function evaluate(userInput: string, error: InjectedError): DetectionResult{
+// `error` is undefined when the injector left the response untouched.
+export function evaluate(userInput: string, error?: InjectedError): DetectionResult{
     //NULL CASE
     if (!userInput || !userInput.trim()){
         return{
@@ -64,6 +85,9 @@ export function evaluate(userInput: string, error: InjectedError): DetectionResu
             confidence: 0,
             feedback: "No response yet. Read the answer and describe anything that looks off."
         }
+    }
+    if (!error) {
+        return evaluateNoError(userInput);
     }
     const inputTokens = new Set(tokenize(userInput));
     const originalTokens = tokenize(error.originalText);
@@ -82,7 +106,7 @@ export function evaluate(userInput: string, error: InjectedError): DetectionResu
             ? 1
             : 0;
 
-    const flagged = FLAG_PATTERN.test(userInput.toLowerCase().replace(/[\u2018\u2019]/g, "'"));
+    const flagged = hasFlag(userInput);
 
     const score = clamp01(0.6 * correction + 0.25 * mention + 0.15 * (flagged ? 1 : 0));
 
