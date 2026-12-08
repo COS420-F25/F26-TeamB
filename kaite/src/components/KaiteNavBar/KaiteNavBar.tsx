@@ -12,10 +12,11 @@ import 'mdb-react-ui-kit/dist/css/mdb.min.css';
 
 interface KaiteNavBarProps {
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
+    onLogout?: () => void;
 }
 
 
-function KaiteNavBar({ screenSetter }: KaiteNavBarProps): React.JSX.Element {
+function KaiteNavBar({ screenSetter, onLogout }: KaiteNavBarProps): React.JSX.Element {
     
     return (
       <MDBNavbar light className="main-navbar px-4">
@@ -26,7 +27,7 @@ function KaiteNavBar({ screenSetter }: KaiteNavBarProps): React.JSX.Element {
           <MDBNavbarItem onClick={() => {screenSetter(1)}}>
             <MDBNavbarLink href="#home">Dashboard</MDBNavbarLink>
           </MDBNavbarItem>
-          <MDBNavbarItem>
+          <MDBNavbarItem onClick={() => {screenSetter(6)}}>
             <MDBNavbarLink href="#chat-history">Chat History</MDBNavbarLink>
           </MDBNavbarItem>
           <MDBNavbarItem onClick={() => {screenSetter(3)}}>
@@ -35,7 +36,7 @@ function KaiteNavBar({ screenSetter }: KaiteNavBarProps): React.JSX.Element {
           <MDBNavbarItem>
             <MDBNavbarLink href="#settings">Settings</MDBNavbarLink>
           </MDBNavbarItem>
-          <MDBNavbarItem onClick={() => {screenSetter(0)}}>
+          <MDBNavbarItem onClick={() => {onLogout?.(); screenSetter(0)}}>
             <MDBNavbarLink href="#log-out">Log Out</MDBNavbarLink>
           </MDBNavbarItem>
           <MDBNavbarItem>

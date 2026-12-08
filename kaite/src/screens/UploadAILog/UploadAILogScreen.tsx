@@ -17,9 +17,10 @@ interface uploadAILogScreenProps {
     files: ImportedFiles;
     /** Called with the merged log when the user continues to the redaction review. */
     onContinue?: (log: ConversationLog) => void;
+    onLogout?: () => void;
 }
 
-function UploadAILogScreen({ screenSetter, messageSetter, message, files, onContinue }: uploadAILogScreenProps): React.JSX.Element {
+function UploadAILogScreen({ screenSetter, messageSetter, message, files, onContinue, onLogout }: uploadAILogScreenProps): React.JSX.Element {
   const switchToMainScreen = (): void => {
     messageSetter('');
     screenSetter(1);
@@ -32,7 +33,7 @@ function UploadAILogScreen({ screenSetter, messageSetter, message, files, onCont
   return (
     <>
     {/* Navigation bar */}
-    <KaiteNavBar screenSetter={screenSetter} />
+    <KaiteNavBar screenSetter={screenSetter} onLogout={onLogout} />
     <MDBContainer fluid className="upload-screen">
       {/* Main content */}
       

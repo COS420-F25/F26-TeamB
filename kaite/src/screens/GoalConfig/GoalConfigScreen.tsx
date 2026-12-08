@@ -21,6 +21,7 @@ interface GoalConfigScreenProps {
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
     messageSetter: React.Dispatch<React.SetStateAction<string>>;
     message?: string;
+    onLogout?: () => void;
 }
 
 function loadUserGoals(): Goal[] {
@@ -28,7 +29,7 @@ function loadUserGoals(): Goal[] {
     return JSON.parse(goalsString, goalReviver);
 }
 
-function GoalConfigScreen({ screenSetter, messageSetter, message }: GoalConfigScreenProps): React.JSX.Element {
+function GoalConfigScreen({ screenSetter, messageSetter, message, onLogout }: GoalConfigScreenProps): React.JSX.Element {
     const [goals, setGoals] = React.useState<Goal[]>(loadUserGoals());
     const [selected, setSelected] = React.useState<number|null>( goals.length === 0 ? null : goals.length-1);
     const [isCreateMode, setIsCreateMode] = React.useState<boolean>( goals.length === 0);
@@ -46,7 +47,7 @@ function GoalConfigScreen({ screenSetter, messageSetter, message }: GoalConfigSc
     
     return (
         <>
-        <KaiteNavBar screenSetter={screenSetter} />
+        <KaiteNavBar screenSetter={screenSetter} onLogout={onLogout} />
         <MDBContainer fluid className="goal-config-page">
 
         <MDBRow className="goal-config-body">

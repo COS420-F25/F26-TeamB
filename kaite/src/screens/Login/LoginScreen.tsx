@@ -32,9 +32,10 @@ interface loginScreenProps {
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
     messageSetter: React.Dispatch<React.SetStateAction<string>>;
     message?: string;
+    onAuthenticated?: (userId: string) => void;
 }
 
-function LoginScreen({ screenSetter, messageSetter, message }: loginScreenProps): React.JSX.Element {
+function LoginScreen({ screenSetter, messageSetter, message, onAuthenticated }: loginScreenProps): React.JSX.Element {
   const [isSignUp, setIsSignUp] = React.useState<boolean>(false);
   const [email, setEmail] = React.useState<string>('');
   const [password, setPassword] = React.useState<string>('');
@@ -74,7 +75,10 @@ function LoginScreen({ screenSetter, messageSetter, message }: loginScreenProps)
       (user: User) => user.email === normalizedEmail && user.password === password
     );
     messageSetter(isValid ? 'Login successful.' : 'Invalid email or password.');
-    isValid && screenSetter(1);
+    if (isValid) {
+      onAuthenticated?.(normalizedEmail);
+      screenSetter(1);
+    }
   };
 
   return (

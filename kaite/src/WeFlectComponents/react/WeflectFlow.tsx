@@ -24,6 +24,7 @@ import { ImportScreen } from "./screens/ImportScreen";
 import { ProfileDashboard } from "./screens/ProfileDashboard";
 import { RedactionReview } from "./screens/RedactionReview";
 import { ReflectionChat } from "./screens/ReflectionChat";
+import type { ReflectionTurn } from "../../screens/ReflectionSummary/ReflectionController";
 
 export type FlowScreen = "import" | "redact" | "profile" | "framing" | "chat";
 
@@ -58,6 +59,8 @@ export interface WeflectFlowProps {
    * one) and the chat's turns, so the host can show the summary.
    */
   onRequestSummary?: (redactedLog: ConversationLog, turns: ChatTurnData[]) => void;
+  /** Called as the live reflection turns change, allowing the host to persist the session. */
+  onConversationUpdate?: (turns: ReflectionTurn[]) => void;
 }
 
 const alertStartError = (): void => {
@@ -78,6 +81,7 @@ export function WeflectFlow({
   initialLog = null,
   onExit,
   onRequestSummary,
+  onConversationUpdate,
 }: WeflectFlowProps) {
   // Read once: the proposal for a log handed in by the host. Later changes to
   // the prop are ignored; remount the flow (a new key) to start over.
@@ -179,6 +183,7 @@ export function WeflectFlow({
       errorFrequency={errorFrequency}
       highlightErrors={highlightErrors}
       onRequestSummary={requestSummary}
+      onConversationUpdate={onConversationUpdate}
       summaryShown={summaryShown}
       />
     </>
