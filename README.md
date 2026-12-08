@@ -49,6 +49,8 @@ npm install
 ```bash
 npm run start
 ```
+If the development environment has no private LAN address, the dev server
+falls back to automatic host validation instead of disabling its host check.
 
 ### Running the Tests:
 Run these from the `kaite` directory, after `npm install`:
