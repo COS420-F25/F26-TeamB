@@ -1,8 +1,44 @@
 .reflection-history-page {
+  --history-bg: #f2f2ec;
+  --history-surface: #fbfbf7;
+  --history-input-bg: #fff;
+  --history-hover: #f2f2ec;
+  --history-selected: #e6ebe3;
+  --history-text: #26292b;
+  --history-muted: #4f5b5f;
+  --history-border: #d4d4cc;
+  --history-input-border: #c2c3ba;
+  --history-selected-border: #aab9aa;
+  --history-turn: #e9ece5;
+  --history-user-turn: #e3ebe2;
+  --history-error-text: #842029;
+  --history-error-border: #f1aeb5;
+  --history-error-bg: #f8d7da;
+
   min-height: calc(100vh - 4rem);
   padding: clamp(1.5rem, 4vw, 3.5rem);
-  color: #26292b;
-  background: #f2f2ec;
+  color: var(--history-text);
+  background: var(--history-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .reflection-history-page {
+    --history-bg: #121212;
+    --history-surface: #332d2d;
+    --history-input-bg: #121212;
+    --history-hover: #403939;
+    --history-selected: #494141;
+    --history-text: #fff;
+    --history-muted: #a9a3a3;
+    --history-border: #777171;
+    --history-input-border: #777171;
+    --history-selected-border: #7d9a81;
+    --history-turn: #2e393d;
+    --history-user-turn: #2f3d31;
+    --history-error-text: #ffb3bb;
+    --history-error-border: #84333b;
+    --history-error-bg: #3b2024;
+  }
 }
 
 .reflection-history-heading,
@@ -16,7 +52,7 @@
 .reflection-history-empty h2 {
   margin: 0;
   font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-  color: #26292b;
+  color: var(--history-text);
 }
 
 .reflection-history-heading h1 {
@@ -26,12 +62,12 @@
 .reflection-history-heading > p:last-child {
   max-width: 42rem;
   margin: 0.75rem 0 0;
-  color: #4f5b5f;
+  color: var(--history-muted);
 }
 
 .reflection-history-eyebrow {
   margin: 0 0 0.35rem;
-  color: #4f5b5f;
+  color: var(--history-muted);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -43,16 +79,16 @@
 .reflection-history-sidebar,
 .reflection-history-card,
 .reflection-history-conversation {
-  border: 1px solid #d4d4cc;
+  border: 1px solid var(--history-border);
   border-radius: 0.75rem;
-  background: #fbfbf7;
+  background: var(--history-surface);
 }
 
 .reflection-history-notice {
   width: min(100%, 76rem);
   margin: 1.5rem auto;
   padding: 0.85rem 1rem;
-  color: #4f5b5f;
+  color: var(--history-muted);
   font-size: 0.9rem;
 }
 
@@ -64,14 +100,14 @@
 }
 
 .reflection-history-error {
-  color: #842029;
-  border-color: #f1aeb5;
-  background: #f8d7da;
+  color: var(--history-error-text);
+  border-color: var(--history-error-border);
+  background: var(--history-error-bg);
 }
 
 .reflection-history-empty p {
   margin-bottom: 0;
-  color: #4f5b5f;
+  color: var(--history-muted);
 }
 
 .reflection-history-layout {
@@ -97,10 +133,10 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid #c2c3ba;
+  border: 1px solid var(--history-input-border);
   border-radius: 0.5rem;
-  color: #26292b;
-  background: #fff;
+  color: var(--history-text);
+  background: var(--history-input-bg);
 }
 
 .reflection-history-list {
@@ -116,7 +152,7 @@
   padding: 0.8rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  color: #26292b;
+  color: var(--history-text);
   text-align: left;
   background: transparent;
   cursor: pointer;
@@ -124,13 +160,13 @@
 
 .reflection-history-item:hover,
 .reflection-history-item:focus-visible {
-  border-color: #c2c3ba;
-  background: #f2f2ec;
+  border-color: var(--history-input-border);
+  background: var(--history-hover);
 }
 
 .reflection-history-item.is-selected {
-  border-color: #aab9aa;
-  background: #e6ebe3;
+  border-color: var(--history-selected-border);
+  background: var(--history-selected);
 }
 
 .reflection-history-item span {
@@ -139,14 +175,14 @@
 
 .reflection-history-item time,
 .reflection-history-detail time {
-  color: #4f5b5f;
+  color: var(--history-muted);
   font-size: 0.85rem;
 }
 
 .reflection-history-no-results {
   margin: 0;
   padding: 0.6rem 0;
-  color: #4f5b5f;
+  color: var(--history-muted);
 }
 
 .reflection-history-detail {
@@ -195,12 +231,12 @@
 .reflection-history-turn {
   padding: 0.8rem 1rem;
   border-radius: 0.6rem;
-  background: #e9ece5;
+  background: var(--history-turn);
 }
 
 .reflection-history-turn.is-you {
   margin-left: 1.5rem;
-  background: #e3ebe2;
+  background: var(--history-user-turn);
 }
 
 .reflection-history-turn p {
