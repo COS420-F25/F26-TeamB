@@ -27,6 +27,7 @@ interface ReflectionSummaryProps {
     reflectionTurns: ReflectionTurn[];
     generateSummary: (logs: ConversationLog) => Promise<ReflectionSummary>;
     screenSetter: React.Dispatch<React.SetStateAction<number>>;
+    onSummaryGenerated?: (summary: ReflectionSummary) => void;
 }
 
 /** Index of the main dashboard in App's screen list. */
@@ -36,7 +37,13 @@ function plural(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
-export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary, screenSetter }: ReflectionSummaryProps) {
+export function ReflectionSummaryView({
+    aiLogs,
+    reflectionTurns,
+    generateSummary,
+    screenSetter,
+    onSummaryGenerated,
+}: ReflectionSummaryProps) {
     const conversation = new ReflectionController().summarizeConversation(reflectionTurns);
     const questionCount = conversation.exchanges.length;
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -56,6 +63,7 @@ export function ReflectionSummaryView({ aiLogs, reflectionTurns, generateSummary
         try {
             const result = await generateSummary(aiLogs);
             setSummary(result);
+            onSummaryGenerated?.(result);
         } catch {
             setError("Failed to generate summary");
         } finally {

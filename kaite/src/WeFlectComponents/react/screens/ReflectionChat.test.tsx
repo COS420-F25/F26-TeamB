@@ -35,6 +35,36 @@ test("Summary button is disabled until the student has replied", async () => {
     expect(summaryButton()).toBeDisabled();
 });
 
+test("publishes reflection turns as the conversation changes", async () => {
+    const onConversationUpdate = jest.fn();
+    render(
+        <ReflectionChat
+            sessionId="session-1"
+            sendMessage={makeServer()}
+            active
+            onRequestSummary={jest.fn()}
+            onConversationUpdate={onConversationUpdate}
+        />,
+    );
+    await screen.findByText("What did you use AI for this week?");
+    await waitFor(() => {
+        expect(onConversationUpdate).toHaveBeenLastCalledWith([
+            { role: "weflect", text: "What did you use AI for this week?" },
+        ]);
+    });
+
+    fireEvent.change(screen.getByLabelText("Your turn"), { target: { value: "I used it to debug." } });
+    fireEvent.click(screen.getByRole("button", { name: "Add and continue" }));
+
+    await waitFor(() => {
+        expect(onConversationUpdate).toHaveBeenLastCalledWith([
+            { role: "weflect", text: "What did you use AI for this week?" },
+            { role: "you", text: "I used it to debug." },
+            { role: "weflect", text: "What did you use AI for this week?" },
+        ]);
+    });
+});
+
 /**
  * TDD: once the student has replied, the button asks for the summary.
  */

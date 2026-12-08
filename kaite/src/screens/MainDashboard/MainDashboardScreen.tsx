@@ -106,9 +106,10 @@ interface mainDashboardScreenProps {
   screenSetter: React.Dispatch<React.SetStateAction<number>>;
   messageSetter: React.Dispatch<React.SetStateAction<string>>;
   message?: string;
+  onLogout?: () => void;
 }
 
-function MainDashboardScreen({ screenSetter, messageSetter, message }: mainDashboardScreenProps): React.JSX.Element {
+function MainDashboardScreen({ screenSetter, messageSetter, message, onLogout }: mainDashboardScreenProps): React.JSX.Element {
   const switchToUploadScreen = (): void => {
     messageSetter('');
     screenSetter(2);
@@ -116,7 +117,7 @@ function MainDashboardScreen({ screenSetter, messageSetter, message }: mainDashb
   return (
     <>
     {/* ---------- Navbar ---------- */}
-    <KaiteNavBar screenSetter={screenSetter} />
+    <KaiteNavBar screenSetter={screenSetter} onLogout={onLogout} />
     <MDBContainer fluid className="main-page">
       {message && <div className="login-toast" role="status" aria-live="polite">{message}</div>}
       {/* ---------- Hero ---------- */}

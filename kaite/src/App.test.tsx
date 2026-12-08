@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import { LOCAL_USERS_KEY } from './screens/Login/LoginScreen';
+import { createReflectionHistoryStore } from './screens/ReflectionHistory/reflectionHistoryStore';
 
 const testUser = { email: 'test-user@test.com', password: 'password1234' };
 
@@ -45,6 +46,35 @@ test('shows the main dashboard after successful login', async () => {
   await login(user);
   expect(await screen.findByRole('button', { name: /reflection conversation/i })).toBeTruthy();
   expect(screen.getByText(/login successful/i)).toBeTruthy();
+});
+
+test('opens the signed-in user reflection history from the navigation', async () => {
+  const store = createReflectionHistoryStore(window.localStorage);
+  await store.save(testUser.email, {
+    id: 'reflection-for-current-user',
+    startedAt: '2026-12-01T10:00:00.000Z',
+    title: 'Current user reflection',
+    goals: ['Use AI intentionally'],
+    takeaways: ['Ask for explanations'],
+    turns: [{ role: 'you', text: 'I want to understand the reasoning.' }],
+  });
+  await store.save('other-user@example.com', {
+    id: 'private-reflection',
+    startedAt: '2026-12-02T10:00:00.000Z',
+    title: 'Other user private reflection',
+    goals: [],
+    takeaways: [],
+    turns: [{ role: 'you', text: 'Private response.' }],
+  });
+
+  const user = userEvent.setup({ applyAccept: false });
+  render(<App />);
+  await login(user);
+  await user.click(await screen.findByRole('link', { name: /chat history/i }));
+
+  expect(await screen.findByRole('heading', { name: /reflection history/i })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /current user reflection/i })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /other user private reflection/i })).toBeNull();
 });
 
 const claudeExport = JSON.stringify([
