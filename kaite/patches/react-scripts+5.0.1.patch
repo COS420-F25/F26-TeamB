@@ -1,0 +1,10 @@
+diff --git a/node_modules/react-scripts/config/webpackDevServer.config.js b/node_modules/react-scripts/config/webpackDevServer.config.js
+--- a/node_modules/react-scripts/config/webpackDevServer.config.js
++++ b/node_modules/react-scripts/config/webpackDevServer.config.js
+@@ -46,1 +46,5 @@
+-    allowedHosts: disableFirewall ? 'all' : [allowedHost],
++    allowedHosts: disableFirewall
++      ? 'all'
++      : allowedHost
++        ? [allowedHost]
++        : 'auto',
