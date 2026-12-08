@@ -65,3 +65,11 @@ Always run `npm install` and `npm test` inside `kaite`, not from the repository 
 Accounts created through the sign-up form are stored in the browser's local
 storage. This is suitable for local development only; a backend authentication
 service is required for production use.
+
+### Reflection History:
+Completed and in-progress reflection conversations are saved in browser local
+storage under the signed-in account. The archive stores the reflection chat,
+goal titles, answered takeaways, and a small set of summary metrics; imported AI
+conversation logs are not copied into the archive. This local prototype is not
+synced across devices and is not protected by production authentication. A
+Firebase-backed identity and history store will be needed before deployment.
