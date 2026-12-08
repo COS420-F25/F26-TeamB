@@ -1,0 +1,220 @@
+.reflection-history-page {
+  min-height: calc(100vh - 4rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  color: #26292b;
+  background: #f2f2ec;
+}
+
+.reflection-history-heading,
+.reflection-history-layout {
+  width: min(100%, 76rem);
+  margin: 0 auto;
+}
+
+.reflection-history-heading h1,
+.reflection-history-detail h2,
+.reflection-history-empty h2 {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  color: #26292b;
+}
+
+.reflection-history-heading h1 {
+  font-size: clamp(2.2rem, 4vw, 3rem);
+}
+
+.reflection-history-heading > p:last-child {
+  max-width: 42rem;
+  margin: 0.75rem 0 0;
+  color: #4f5b5f;
+}
+
+.reflection-history-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #4f5b5f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.reflection-history-notice,
+.reflection-history-error,
+.reflection-history-empty,
+.reflection-history-sidebar,
+.reflection-history-card,
+.reflection-history-conversation {
+  border: 1px solid #d4d4cc;
+  border-radius: 0.75rem;
+  background: #fbfbf7;
+}
+
+.reflection-history-notice {
+  width: min(100%, 76rem);
+  margin: 1.5rem auto;
+  padding: 0.85rem 1rem;
+  color: #4f5b5f;
+  font-size: 0.9rem;
+}
+
+.reflection-history-error,
+.reflection-history-empty {
+  width: min(100%, 76rem);
+  margin: 1.5rem auto;
+  padding: 1.5rem;
+}
+
+.reflection-history-error {
+  color: #842029;
+  border-color: #f1aeb5;
+  background: #f8d7da;
+}
+
+.reflection-history-empty p {
+  margin-bottom: 0;
+  color: #4f5b5f;
+}
+
+.reflection-history-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.7fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.reflection-history-sidebar {
+  position: sticky;
+  top: 1rem;
+  padding: 1rem;
+}
+
+.reflection-history-sidebar label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+}
+
+.reflection-history-sidebar input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c2c3ba;
+  border-radius: 0.5rem;
+  color: #26292b;
+  background: #fff;
+}
+
+.reflection-history-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.reflection-history-item {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: #26292b;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reflection-history-item:hover,
+.reflection-history-item:focus-visible {
+  border-color: #c2c3ba;
+  background: #f2f2ec;
+}
+
+.reflection-history-item.is-selected {
+  border-color: #aab9aa;
+  background: #e6ebe3;
+}
+
+.reflection-history-item span {
+  font-weight: 700;
+}
+
+.reflection-history-item time,
+.reflection-history-detail time {
+  color: #4f5b5f;
+  font-size: 0.85rem;
+}
+
+.reflection-history-no-results {
+  margin: 0;
+  padding: 0.6rem 0;
+  color: #4f5b5f;
+}
+
+.reflection-history-detail {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.reflection-history-detail > header {
+  padding: 0.25rem 0 0.5rem;
+}
+
+.reflection-history-detail h2 {
+  font-size: 2rem;
+}
+
+.reflection-history-card,
+.reflection-history-conversation {
+  padding: 1.1rem 1.25rem;
+}
+
+.reflection-history-card h3,
+.reflection-history-conversation h3 {
+  margin: 0 0 0.65rem;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 1.3rem;
+}
+
+.reflection-history-card p,
+.reflection-history-card ul {
+  margin: 0;
+}
+
+.reflection-history-card ul {
+  padding-left: 1.25rem;
+}
+
+.reflection-history-conversation ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reflection-history-turn {
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  background: #e9ece5;
+}
+
+.reflection-history-turn.is-you {
+  margin-left: 1.5rem;
+  background: #e3ebe2;
+}
+
+.reflection-history-turn p {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .reflection-history-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .reflection-history-sidebar {
+    position: static;
+  }
+}
